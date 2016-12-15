@@ -26,9 +26,13 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
 import java.lang.reflect.Field;
+import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -37,6 +41,7 @@ import java.util.NoSuchElementException;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 import javax.xml.parsers.ParserConfigurationException;
 
@@ -48,8 +53,6 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 
-import com.google.common.collect.ImmutableSet;
-import com.google.common.io.Files;
 import com.puppycrawl.tools.checkstyle.Checker;
 import com.puppycrawl.tools.checkstyle.ConfigurationLoader;
 import com.puppycrawl.tools.checkstyle.ModuleFactory;
@@ -58,11 +61,13 @@ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
+import com.puppycrawl.tools.checkstyle.api.Scope;
+import com.puppycrawl.tools.checkstyle.api.SeverityLevel;
+import com.puppycrawl.tools.checkstyle.checks.javadoc.AbstractJavadocCheck;
 
 public class XDocsPagesTest {
-    private static final File JAVA_SOURCES_DIRECTORY = new File("src/main/java");
-    private static final String AVAILABLE_CHECKS_PATH = "src/xdocs/checks.xml";
-    private static final File AVAILABLE_CHECKS_FILE = new File(AVAILABLE_CHECKS_PATH);
+    private static final Path JAVA_SOURCES_DIRECTORY = Paths.get("src/main/java");
+    private static final Path AVAILABLE_CHECKS_PATH = Paths.get("src/xdocs/checks.xml");
     private static final String CHECK_FILE_NAME = ".+Check.java$";
     private static final String CHECK_SUFFIX = "Check.java";
     private static final String LINK_TEMPLATE =
@@ -99,6 +104,7 @@ public class XDocsPagesTest {
             "name=\"SuppressionCommentFilter\"",
             "name=\"SuppressWithNearbyCommentFilter\"",
             "name=\"SuppressWarningsFilter\"",
+            "name=\"BeforeExecutionExclusionFileFilter\"",
             "name=\"RegexpHeader\"",
             "name=\"RegexpOnFilename\"",
             "name=\"RegexpSingleline\"",
@@ -111,32 +117,42 @@ public class XDocsPagesTest {
     );
 
     private static final Set<String> CHECK_PROPERTIES = getProperties(AbstractCheck.class);
+    private static final Set<String> JAVADOC_CHECK_PROPERTIES =
+            getProperties(AbstractJavadocCheck.class);
     private static final Set<String> FILESET_PROPERTIES = getProperties(AbstractFileSetCheck.class);
 
     private static final List<String> UNDOCUMENTED_PROPERTIES = Arrays.asList(
+            "Checker.classLoader",
+            "Checker.classloader",
+            "Checker.moduleClassLoader",
+            "Checker.moduleFactory",
+            "TreeWalker.classLoader",
+            "TreeWalker.moduleFactory",
+            "TreeWalker.cacheFile",
+            "TreeWalker.upChild",
             "SuppressWithNearbyCommentFilter.fileContents",
             "SuppressionCommentFilter.fileContents"
     );
 
-    private static final Set<String> SUN_CHECKS = ImmutableSet.copyOf(CheckUtil
-            .getConfigSunStyleChecks());
-    private static final Set<String> GOOGLE_CHECKS = ImmutableSet.copyOf(CheckUtil
-            .getConfigGoogleStyleChecks());
+    private static final Set<String> SUN_CHECKS = Collections.unmodifiableSet(
+        new HashSet<>(CheckUtil.getConfigSunStyleChecks()));
+    private static final Set<String> GOOGLE_CHECKS = Collections.unmodifiableSet(
+        new HashSet<>(CheckUtil.getConfigGoogleStyleChecks()));
 
     @Test
     public void testAllChecksPresentOnAvailableChecksPage() throws IOException {
-        final String availableChecks = Files.toString(AVAILABLE_CHECKS_FILE, UTF_8);
-        for (File file : Files.fileTreeTraverser().preOrderTraversal(JAVA_SOURCES_DIRECTORY)) {
-            final String fileName = file.getName();
+        final String availableChecks = new String(Files.readAllBytes(AVAILABLE_CHECKS_PATH), UTF_8);
+        Files.walk(JAVA_SOURCES_DIRECTORY).forEach(filePath -> {
+            final String fileName = filePath.getFileName().toString();
             if (fileName.matches(CHECK_FILE_NAME)
                     && !CHECKS_ON_PAGE_IGNORE_LIST.contains(fileName)) {
                 final String checkName = fileName.replace(CHECK_SUFFIX, "");
                 if (!isPresent(availableChecks, checkName)) {
                     Assert.fail(checkName + " is not correctly listed on Available Checks page"
-                            + " - add it to " + AVAILABLE_CHECKS_PATH);
+                        + " - add it to " + AVAILABLE_CHECKS_PATH);
                 }
             }
-        }
+        });
     }
 
     private static boolean isPresent(String availableChecks, String checkName) {
@@ -147,9 +163,8 @@ public class XDocsPagesTest {
     @Test
     public void testAllXmlExamples() throws Exception {
         for (Path path : XDocUtil.getXdocsFilePaths()) {
-            final File file = path.toFile();
-            final String input = Files.toString(file, UTF_8);
-            final String fileName = file.getName();
+            final String input = new String(Files.readAllBytes(path), UTF_8);
+            final String fileName = path.getFileName().toString();
 
             final Document document = XmlUtil.getRawXml(fileName, input, input);
             final NodeList sources = document.getElementsByTagName("source");
@@ -173,7 +188,9 @@ public class XDocsPagesTest {
     private static void buildAndValidateXml(String fileName, String unserializedSource)
             throws IOException, ParserConfigurationException, CheckstyleException {
         // not all examples come with the full xml structure
-        String code = unserializedSource;
+        String code = unserializedSource
+            // don't corrupt our own cachefile
+            .replace("target/cachefile", "target/cachefile-test");
 
         if (!hasFileSetClass(code)) {
             code = "<module name=\"TreeWalker\">\n" + code + "\n</module>";
@@ -254,14 +271,13 @@ public class XDocsPagesTest {
         final ModuleFactory moduleFactory = TestUtils.getPackageObjectFactory();
 
         for (Path path : XDocUtil.getXdocsConfigFilePaths(XDocUtil.getXdocsFilePaths())) {
-            final File file = path.toFile();
-            final String fileName = file.getName();
+            final String fileName = path.getFileName().toString();
 
             if ("config_reporting.xml".equals(fileName)) {
                 continue;
             }
 
-            final String input = Files.toString(file, UTF_8);
+            final String input = new String(Files.readAllBytes(path), UTF_8);
             final Document document = XmlUtil.getRawXml(fileName, input, input);
             final NodeList sources = document.getElementsByTagName("section");
             String lastSectioName = null;
@@ -291,6 +307,30 @@ public class XDocsPagesTest {
 
                 lastSectioName = sectionName;
             }
+        }
+    }
+
+    @Test
+    public void testAllCheckSectionsEx() throws Exception {
+        final ModuleFactory moduleFactory = TestUtils.getPackageObjectFactory();
+
+        final Path path = Paths.get(XDocUtil.DIRECTORY_PATH + "/config.xml");
+        final String fileName = path.getFileName().toString();
+
+        final String input = new String(Files.readAllBytes(path), UTF_8);
+        final Document document = XmlUtil.getRawXml(fileName, input, input);
+        final NodeList sources = document.getElementsByTagName("section");
+
+        for (int position = 0; position < sources.getLength(); position++) {
+            final Node section = sources.item(position);
+            final String sectionName = section.getAttributes().getNamedItem("name")
+                    .getNodeValue();
+
+            if (!"Checker".equals(sectionName) && !"TreeWalker".equals(sectionName)) {
+                continue;
+            }
+
+            validateCheckSection(moduleFactory, fileName, sectionName, section);
         }
     }
 
@@ -396,11 +436,32 @@ public class XDocsPagesTest {
         final Set<String> properties = getProperties(instance.getClass());
         final Class<?> clss = instance.getClass();
 
+        fixCapturedProperties(sectionName, instance, clss, properties);
+
+        if (subSection != null) {
+            Assert.assertTrue(fileName + " section '" + sectionName
+                    + "' should have no properties to show", !properties.isEmpty());
+
+            validatePropertySectionProperties(fileName, sectionName, subSection, instance,
+                    properties);
+        }
+
+        Assert.assertTrue(fileName + " section '" + sectionName + "' should show properties: "
+                + properties, properties.isEmpty());
+    }
+
+    private static void fixCapturedProperties(String sectionName, Object instance, Class<?> clss,
+            Set<String> properties) {
         // remove global properties that don't need documentation
         if (hasParentModule(sectionName)) {
-            properties.removeAll(CHECK_PROPERTIES);
+            if (AbstractJavadocCheck.class.isAssignableFrom(clss)) {
+                properties.removeAll(JAVADOC_CHECK_PROPERTIES);
+            }
+            else if (AbstractCheck.class.isAssignableFrom(clss)) {
+                properties.removeAll(CHECK_PROPERTIES);
+            }
         }
-        else if (AbstractFileSetCheck.class.isAssignableFrom(clss)) {
+        if (AbstractFileSetCheck.class.isAssignableFrom(clss)) {
             properties.removeAll(FILESET_PROPERTIES);
 
             // override
@@ -428,21 +489,27 @@ public class XDocsPagesTest {
             }
         }
 
-        if (subSection != null) {
-            Assert.assertTrue(fileName + " section '" + sectionName
-                    + "' should have no properties to show", !properties.isEmpty());
+        if (AbstractJavadocCheck.class.isAssignableFrom(clss)) {
+            final AbstractJavadocCheck check = (AbstractJavadocCheck) instance;
 
-            validatePropertySectionProperties(fileName, sectionName, subSection, instance,
-                    properties);
+            final int[] acceptableJavadocTokens = check.getAcceptableJavadocTokens();
+            Arrays.sort(acceptableJavadocTokens);
+            final int[] defaultJavadocTokens = check.getDefaultJavadocTokens();
+            Arrays.sort(defaultJavadocTokens);
+            final int[] requiredJavadocTokens = check.getRequiredJavadocTokens();
+            Arrays.sort(requiredJavadocTokens);
+
+            if (!Arrays.equals(acceptableJavadocTokens, defaultJavadocTokens)
+                    || !Arrays.equals(acceptableJavadocTokens, requiredJavadocTokens)) {
+                properties.add("javadocTokens");
+            }
         }
-
-        Assert.assertTrue(fileName + " section '" + sectionName + "' should show properties: "
-                + properties, properties.isEmpty());
     }
 
     private static void validatePropertySectionProperties(String fileName, String sectionName,
             Node subSection, Object instance, Set<String> properties) throws Exception {
         boolean skip = true;
+        boolean didJavadocTokens = false;
         boolean didTokens = false;
 
         for (Node row : XmlUtil.getChildrenElements(XmlUtil.getFirstChildElement(subSection))) {
@@ -462,25 +529,18 @@ public class XDocsPagesTest {
 
             if ("tokens".equals(propertyName)) {
                 final AbstractCheck check = (AbstractCheck) instance;
-
-                Assert.assertEquals(fileName + " section '" + sectionName
-                        + "' should have the basic token description", "tokens to check", columns
-                        .get(1).getTextContent());
-                Assert.assertEquals(
-                        fileName + " section '" + sectionName
-                                + "' should have all the acceptable tokens",
-                        "subset of tokens "
-                                + CheckUtil.getTokenText(check.getAcceptableTokens(),
-                                        check.getRequiredTokens()), columns.get(2).getTextContent()
-                                .replaceAll("\\s+", " ").trim());
-                Assert.assertEquals(
-                        fileName + " section '" + sectionName
-                                + "' should have all the default tokens",
-                        CheckUtil.getTokenText(check.getDefaultTokens(), check.getRequiredTokens()),
-                        columns.get(3).getTextContent().replaceAll("\\s+", " ").trim());
+                validatePropertySectionPropertyTokens(fileName, sectionName, check, columns);
                 didTokens = true;
             }
+            else if ("javadocTokens".equals(propertyName)) {
+                final AbstractJavadocCheck check = (AbstractJavadocCheck) instance;
+                validatePropertySectionPropertyJavadocTokens(fileName, sectionName, check, columns);
+                didJavadocTokens = true;
+            }
             else {
+                Assert.assertFalse(fileName + " section '" + sectionName
+                        + "' should have javadoc token properties next to last, before tokens",
+                        didJavadocTokens);
                 Assert.assertFalse(fileName + " section '" + sectionName
                         + "' should have a description for " + propertyName, columns.get(1)
                         .getTextContent().trim().isEmpty());
@@ -515,6 +575,44 @@ public class XDocsPagesTest {
         }
     }
 
+    private static void validatePropertySectionPropertyTokens(String fileName, String sectionName,
+            AbstractCheck check, List<Node> columns) {
+        Assert.assertEquals(fileName + " section '" + sectionName
+                + "' should have the basic token description", "tokens to check", columns.get(1)
+                .getTextContent());
+        Assert.assertEquals(
+                fileName + " section '" + sectionName + "' should have all the acceptable tokens",
+                "subset of tokens "
+                        + CheckUtil.getTokenText(check.getAcceptableTokens(),
+                                check.getRequiredTokens()), columns.get(2).getTextContent()
+                        .replaceAll("\\s+", " ").trim());
+        Assert.assertEquals(fileName + " section '" + sectionName
+                + "' should have all the default tokens",
+                CheckUtil.getTokenText(check.getDefaultTokens(), check.getRequiredTokens()),
+                columns.get(3).getTextContent().replaceAll("\\s+", " ").trim());
+    }
+
+    private static void validatePropertySectionPropertyJavadocTokens(String fileName,
+            String sectionName, AbstractJavadocCheck check, List<Node> columns) {
+        Assert.assertEquals(fileName + " section '" + sectionName
+                + "' should have the basic token javadoc description", "javadoc tokens to check",
+                columns.get(1).getTextContent());
+        Assert.assertEquals(
+                fileName + " section '" + sectionName
+                        + "' should have all the acceptable javadoc tokens",
+                "subset of javadoc tokens "
+                        + CheckUtil.getJavadocTokenText(check.getAcceptableJavadocTokens(),
+                                check.getRequiredJavadocTokens()), columns.get(2).getTextContent()
+                        .replaceAll("\\s+", " ").trim());
+        Assert.assertEquals(
+                fileName + " section '" + sectionName
+                        + "' should have all the default javadoc tokens",
+                CheckUtil.getJavadocTokenText(check.getDefaultJavadocTokens(),
+                        check.getRequiredJavadocTokens()), columns.get(3).getTextContent()
+                        .replaceAll("\\s+", " ").trim());
+    }
+
+    /** @noinspection IfStatementWithTooManyBranches */
     private static String getCheckPropertyExpectedTypeName(Class<?> clss, Object instance,
             String propertyName) {
         final String instanceName = instance.getClass().getSimpleName();
@@ -542,6 +640,18 @@ public class XDocsPagesTest {
             else {
                 result = "String Set";
             }
+        }
+        else if (clss == URI.class) {
+            result = "URI";
+        }
+        else if (clss == Pattern.class) {
+            result = "Regular Expression";
+        }
+        else if (clss == SeverityLevel.class) {
+            result = "Severity";
+        }
+        else if (clss == Scope.class) {
+            result = "Scope";
         }
         else if (clss != String.class) {
             Assert.fail("Unknown property type: " + clss.getSimpleName());
@@ -586,6 +696,24 @@ public class XDocsPagesTest {
                 if (result.isEmpty()) {
                     result = "{}";
                 }
+            }
+            else if (clss == URI.class) {
+                if (value != null) {
+                    result = '"' + value.toString() + '"';
+                }
+            }
+            else if (clss == Pattern.class) {
+                if (value != null) {
+                    result = '"' + value.toString().replace("\n", "\\n").replace("\t", "\\t")
+                            .replace("\r", "\\r").replace("\f", "\\f") + '"';
+                }
+
+                if ("\"$^\"".equals(result)) {
+                    result += " (empty)";
+                }
+            }
+            else if (value != null && (clss == SeverityLevel.class || clss == Scope.class)) {
+                result = value.toString().toLowerCase(Locale.ENGLISH);
             }
 
             if (clss != String.class && clss != String[].class && result == null) {
@@ -677,17 +805,23 @@ public class XDocsPagesTest {
         Assert.assertTrue(fileName + " section '" + sectionName
                 + "' has unknown text in 'Example of Usage': " + text, text.isEmpty());
 
+        boolean hasCheckstyle = false;
+        boolean hasGoogle = false;
+        boolean hasSun = false;
+
         for (Node node : XmlUtil.findChildElementsByTag(subSection, "a")) {
             final String url = node.getAttributes().getNamedItem("href").getTextContent();
             final String linkText = node.getTextContent().trim();
             String expectedUrl = null;
 
             if ("Checkstyle Style".equals(linkText)) {
+                hasCheckstyle = true;
                 expectedUrl = "https://github.com/search?q="
                         + "path%3Aconfig+filename%3Acheckstyle_checks.xml+"
                         + "repo%3Acheckstyle%2Fcheckstyle+" + sectionName;
             }
             else if ("Google Style".equals(linkText)) {
+                hasGoogle = true;
                 expectedUrl = "https://github.com/search?q="
                         + "path%3Asrc%2Fmain%2Fresources+filename%3Agoogle_checks.xml+"
                         + "repo%3Acheckstyle%2Fcheckstyle+"
@@ -698,6 +832,7 @@ public class XDocsPagesTest {
                         GOOGLE_CHECKS.contains(sectionName));
             }
             else if ("Sun Style".equals(linkText)) {
+                hasSun = true;
                 expectedUrl = "https://github.com/search?q="
                         + "path%3Asrc%2Fmain%2Fresources+filename%3Asun_checks.xml+"
                         + "repo%3Acheckstyle%2Fcheckstyle+"
@@ -711,6 +846,15 @@ public class XDocsPagesTest {
             Assert.assertEquals(fileName + " section '" + sectionName
                     + "' should have matching url", expectedUrl, url);
         }
+
+        Assert.assertTrue(fileName + " section '" + sectionName
+                + "' should have a checkstyle section", hasCheckstyle);
+        Assert.assertTrue(fileName + " section '" + sectionName
+                + "' should have a google section since it is in it's config", hasGoogle
+                || !GOOGLE_CHECKS.contains(sectionName));
+        Assert.assertTrue(fileName + " section '" + sectionName
+                + "' should have a sun section since it is in it's config",
+                hasSun || !SUN_CHECKS.contains(sectionName));
     }
 
     private static void validatePackageSection(String fileName, String sectionName,
@@ -767,11 +911,19 @@ public class XDocsPagesTest {
     @Test
     public void testAllStyleRules() throws Exception {
         for (Path path : XDocUtil.getXdocsStyleFilePaths(XDocUtil.getXdocsFilePaths())) {
-            final File file = path.toFile();
-            final String fileName = file.getName();
-            final String input = Files.toString(file, UTF_8);
+            final String fileName = path.getFileName().toString();
+            final String input = new String(Files.readAllBytes(path), UTF_8);
             final Document document = XmlUtil.getRawXml(fileName, input, input);
             final NodeList sources = document.getElementsByTagName("tr");
+            Set<String> styleChecks = null;
+
+            if (path.toFile().getName().contains("google")) {
+                styleChecks = new HashSet<>(GOOGLE_CHECKS);
+            }
+            else if (path.toFile().getName().contains("sun")) {
+                styleChecks = new HashSet<>();
+            }
+
             String lastRuleName = null;
 
             for (int position = 0; position < sources.getLength(); position++) {
@@ -799,10 +951,14 @@ public class XDocsPagesTest {
                 }
 
                 validateStyleChecks(XmlUtil.findChildElementsByTag(columns.get(2), "a"),
-                        XmlUtil.findChildElementsByTag(columns.get(3), "a"), fileName, ruleName);
+                        XmlUtil.findChildElementsByTag(columns.get(3), "a"), styleChecks, fileName,
+                        ruleName);
 
                 lastRuleName = ruleName;
             }
+
+            Assert.assertTrue(fileName + " requires the following check(s) to appear: "
+                    + styleChecks, styleChecks.isEmpty());
         }
     }
 
@@ -839,8 +995,8 @@ public class XDocsPagesTest {
         }
     }
 
-    private static void validateStyleChecks(Set<Node> checks, Set<Node> configs, String fileName,
-            String ruleName) {
+    private static void validateStyleChecks(Set<Node> checks, Set<Node> configs,
+            Set<String> styleChecks, String fileName, String ruleName) {
         final Iterator<Node> itrChecks = checks.iterator();
         final Iterator<Node> itrConfigs = configs.iterator();
 
@@ -855,6 +1011,8 @@ public class XDocsPagesTest {
 
             Assert.assertTrue(fileName + " rule '" + ruleName + "' check '" + checkName
                     + "' shouldn't end with 'Check'", !checkName.endsWith("Check"));
+
+            styleChecks.remove(checkName);
 
             for (String configName : new String[] {"config", "test"}) {
                 Node config = null;

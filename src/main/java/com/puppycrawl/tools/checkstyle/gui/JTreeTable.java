@@ -25,6 +25,8 @@ import java.awt.FontMetrics;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EventObject;
 import java.util.List;
 
@@ -37,8 +39,6 @@ import javax.swing.KeyStroke;
 import javax.swing.LookAndFeel;
 import javax.swing.table.TableCellEditor;
 import javax.swing.tree.TreePath;
-
-import com.google.common.collect.ImmutableList;
 
 /**
  * This example shows how to create a simple JTreeTable component,
@@ -142,9 +142,7 @@ public class JTreeTable extends JTable {
      * Make selection of code in a text area.
      */
     private void makeCodeSelection() {
-        // temporary disabled. Have to deal with Javadoc nodes as well
-        // see https://github.com/checkstyle/checkstyle/issues/3432
-        new CodeSelector(null, editor, linePositionMap);
+        new CodeSelector(tree.getLastSelectedPathComponent(), editor, linePositionMap).select();
     }
 
     /**
@@ -237,7 +235,8 @@ public class JTreeTable extends JTable {
      * @param linePositionMap Line position map.
      */
     public void setLinePositionMap(List<Integer> linePositionMap) {
-        this.linePositionMap = ImmutableList.copyOf(linePositionMap);
+        final List<Integer> copy = new ArrayList<>(linePositionMap);
+        this.linePositionMap = Collections.unmodifiableList(copy);
     }
 
     /**

@@ -19,17 +19,16 @@
 
 package com.puppycrawl.tools.checkstyle.checks.coding;
 
+import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
-import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtils;
 
 /**
@@ -51,7 +50,7 @@ public class MultipleStringLiteralsCheck extends AbstractCheck {
      * {@code <String, ArrayList>}, with the ArrayList containing StringInfo
      * objects.
      */
-    private final Map<String, List<StringInfo>> stringMap = Maps.newHashMap();
+    private final Map<String, List<StringInfo>> stringMap = new HashMap<>();
 
     /**
      * Marks the TokenTypes where duplicate strings should be ignored.
@@ -67,13 +66,13 @@ public class MultipleStringLiteralsCheck extends AbstractCheck {
     /**
      * Pattern for matching ignored strings.
      */
-    private Pattern pattern;
+    private Pattern ignoreStringsRegexp;
 
     /**
      * Construct an instance with default values.
      */
     public MultipleStringLiteralsCheck() {
-        setIgnoreStringsRegexp("^\"\"$");
+        setIgnoreStringsRegexp(Pattern.compile("^\"\"$"));
         ignoreOccurrenceContext.set(TokenTypes.ANNOTATION);
     }
 
@@ -89,15 +88,13 @@ public class MultipleStringLiteralsCheck extends AbstractCheck {
      * Sets regular expression pattern for ignored strings.
      * @param ignoreStringsRegexp
      *        regular expression pattern for ignored strings
-     * @throws org.apache.commons.beanutils.ConversionException
-     *         if unable to create Pattern object
      */
-    public final void setIgnoreStringsRegexp(String ignoreStringsRegexp) {
-        if (ignoreStringsRegexp == null || ignoreStringsRegexp.isEmpty()) {
-            pattern = null;
+    public final void setIgnoreStringsRegexp(Pattern ignoreStringsRegexp) {
+        if (ignoreStringsRegexp == null || ignoreStringsRegexp.pattern().isEmpty()) {
+            this.ignoreStringsRegexp = null;
         }
         else {
-            pattern = CommonUtils.createPattern(ignoreStringsRegexp);
+            this.ignoreStringsRegexp = ignoreStringsRegexp;
         }
     }
 
@@ -132,10 +129,10 @@ public class MultipleStringLiteralsCheck extends AbstractCheck {
     public void visitToken(DetailAST ast) {
         if (!isInIgnoreOccurrenceContext(ast)) {
             final String currentString = ast.getText();
-            if (pattern == null || !pattern.matcher(currentString).find()) {
+            if (ignoreStringsRegexp == null || !ignoreStringsRegexp.matcher(currentString).find()) {
                 List<StringInfo> hitList = stringMap.get(currentString);
                 if (hitList == null) {
-                    hitList = Lists.newArrayList();
+                    hitList = new ArrayList<>();
                     stringMap.put(currentString, hitList);
                 }
                 final int line = ast.getLineNo();

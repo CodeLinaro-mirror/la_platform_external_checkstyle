@@ -24,7 +24,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import com.google.common.io.Files;
 import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
@@ -209,22 +208,18 @@ public class RegexpOnFilenameCheck extends AbstractFileSetCheck {
      * Setter for folder format.
      *
      * @param folderPattern format of folder.
-     * @throws org.apache.commons.beanutils.ConversionException if unable to
-     *         create Pattern object.
      */
-    public void setFolderPattern(String folderPattern) {
-        this.folderPattern = CommonUtils.createPattern(folderPattern);
+    public void setFolderPattern(Pattern folderPattern) {
+        this.folderPattern = folderPattern;
     }
 
     /**
      * Setter for file name format.
      *
      * @param fileNamePattern format of file.
-     * @throws org.apache.commons.beanutils.ConversionException if unable to
-     *         create Pattern object.
      */
-    public void setFileNamePattern(String fileNamePattern) {
-        this.fileNamePattern = CommonUtils.createPattern(fileNamePattern);
+    public void setFileNamePattern(Pattern fileNamePattern) {
+        this.fileNamePattern = fileNamePattern;
     }
 
     /**
@@ -272,7 +267,7 @@ public class RegexpOnFilenameCheck extends AbstractFileSetCheck {
         String fileName = file.getName();
 
         if (ignoreFileNameExtensions) {
-            fileName = Files.getNameWithoutExtension(fileName);
+            fileName = CommonUtils.getFileNameWithoutExtension(fileName);
         }
 
         return fileName;

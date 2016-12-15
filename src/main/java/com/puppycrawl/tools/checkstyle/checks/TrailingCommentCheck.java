@@ -19,12 +19,12 @@
 
 package com.puppycrawl.tools.checkstyle.checks;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import com.google.common.collect.Sets;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TextBlock;
@@ -32,7 +32,7 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
 /**
  * <p>
- * The check to ensure that requires that comments be the only thing on a line.
+ * The check to ensure that comments are the only thing on a line.
  * For the case of // comments that means that the only thing that should
  * precede it is whitespace.
  * It doesn't check comments if they do not end line, i.e. it accept
@@ -108,28 +108,23 @@ public class TrailingCommentCheck extends AbstractCheck {
     /** Pattern for legal trailing comment. */
     private Pattern legalComment;
 
-    /** The format string of the regexp. */
-    private String format = "^[\\s\\});]*$";
-
     /** The regexp to match against. */
-    private Pattern regexp = Pattern.compile(format);
+    private Pattern format = Pattern.compile("^[\\s\\});]*$");
 
     /**
      * Sets patter for legal trailing comments.
-     * @param legalComment format to set.
+     * @param legalComment pattern to set.
      */
-    public void setLegalComment(final String legalComment) {
-        this.legalComment = CommonUtils.createPattern(legalComment);
+    public void setLegalComment(final Pattern legalComment) {
+        this.legalComment = legalComment;
     }
 
     /**
-     * Set the format to the specified regular expression.
-     * @param format a {@code String} value
-     * @throws org.apache.commons.beanutils.ConversionException unable to parse format
+     * Set the format for the specified regular expression.
+     * @param pattern a pattern
      */
-    public final void setFormat(String format) {
-        this.format = format;
-        regexp = CommonUtils.createPattern(format);
+    public final void setFormat(Pattern pattern) {
+        format = pattern;
     }
 
     @Override
@@ -158,7 +153,7 @@ public class TrailingCommentCheck extends AbstractCheck {
                 .getCppComments();
         final Map<Integer, List<TextBlock>> cComments = getFileContents()
                 .getCComments();
-        final Set<Integer> lines = Sets.newHashSet();
+        final Set<Integer> lines = new HashSet<>();
         lines.addAll(cppComments.keySet());
         lines.addAll(cComments.keySet());
 
@@ -181,7 +176,7 @@ public class TrailingCommentCheck extends AbstractCheck {
                     continue;
                 }
             }
-            if (!regexp.matcher(lineBefore).find()
+            if (!format.matcher(lineBefore).find()
                 && !isLegalComment(comment)) {
                 log(lineNo, MSG_KEY);
             }

@@ -36,6 +36,7 @@ import java.net.URLConnection;
 import java.net.URLStreamHandler;
 import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.Set;
 
 import org.junit.Test;
@@ -43,7 +44,6 @@ import org.mockito.Mockito;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 
-import com.google.common.collect.Sets;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 
 /**
@@ -79,14 +79,13 @@ public class PackageNamesLoaderTest {
             "com.puppycrawl.tools.checkstyle.checks.regexp.",
             "com.puppycrawl.tools.checkstyle.checks.sizes.",
             "com.puppycrawl.tools.checkstyle.checks.whitespace.",
+            "com.puppycrawl.tools.checkstyle.filefilters.",
             "com.puppycrawl.tools.checkstyle.filters.",
-
         };
 
         assertEquals("pkgNames.length.", checkstylePackages.length,
             pkgNames.size());
-        final Set<String> checkstylePackagesSet =
-            Sets.newHashSet(Arrays.asList(checkstylePackages));
+        final Set<String> checkstylePackagesSet = new HashSet<>(Arrays.asList(checkstylePackages));
         assertEquals("names set.", checkstylePackagesSet, pkgNames);
     }
 

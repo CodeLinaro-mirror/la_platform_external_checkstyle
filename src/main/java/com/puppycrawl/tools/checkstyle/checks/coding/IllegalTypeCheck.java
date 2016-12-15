@@ -21,17 +21,16 @@ package com.puppycrawl.tools.checkstyle.checks.coding;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import com.google.common.collect.Sets;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.FullIdent;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.CheckUtils;
-import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtils;
 
 /**
@@ -124,19 +123,16 @@ public final class IllegalTypeCheck extends AbstractCheck {
     };
 
     /** Illegal classes. */
-    private final Set<String> illegalClassNames = Sets.newHashSet();
+    private final Set<String> illegalClassNames = new HashSet<>();
     /** Legal abstract classes. */
-    private final Set<String> legalAbstractClassNames = Sets.newHashSet();
+    private final Set<String> legalAbstractClassNames = new HashSet<>();
     /** Methods which should be ignored. */
-    private final Set<String> ignoredMethodNames = Sets.newHashSet();
+    private final Set<String> ignoredMethodNames = new HashSet<>();
     /** Check methods and fields with only corresponding modifiers. */
     private List<Integer> memberModifiers;
 
-    /** The format string of the regexp. */
-    private String format = "^(.*[.])?Abstract.*$";
-
     /** The regexp to match against. */
-    private Pattern regexp = Pattern.compile(format);
+    private Pattern format = Pattern.compile("^(.*[.])?Abstract.*$");
 
     /**
      * Controls whether to validate abstract class names.
@@ -151,13 +147,11 @@ public final class IllegalTypeCheck extends AbstractCheck {
     }
 
     /**
-     * Set the format to the specified regular expression.
-     * @param format a {@code String} value
-     * @throws org.apache.commons.beanutils.ConversionException unable to parse format
+     * Set the format for the specified regular expression.
+     * @param pattern a pattern.
      */
-    public void setFormat(String format) {
-        this.format = format;
-        regexp = CommonUtils.createPattern(format);
+    public void setFormat(Pattern pattern) {
+        format = pattern;
     }
 
     /**
@@ -340,7 +334,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
                 || illegalClassNames.contains(shortName)
                 || validateAbstractClassNames
                     && !legalAbstractClassNames.contains(className)
-                    && regexp.matcher(className).find();
+                    && format.matcher(className).find();
     }
 
     /**

@@ -14,9 +14,16 @@
 
   <metadata name="com.atlas-sw.eclipse" value="I like Sydney"/>
 
+  <property name="cacheFile" value="${checkstyle.cache.file}"/>
+
   <property name="severity" value="error"/>
 
-  <property name="fileExtensions" value="java, properties, xml, g, g4"/>
+  <property name="fileExtensions" value="java, properties, xml, vm, g, g4"/>
+
+  <!-- BeforeExecutionFileFilters is required for sources that are based on java9 -->
+  <module name="BeforeExecutionExclusionFileFilter">
+    <property name="fileNamePattern" value="module\-info\.java$" />
+  </module>
 
   <!-- Filters -->
   <module name="SeverityMatchFilter">
@@ -157,11 +164,7 @@
 
     <!-- Class Design -->
     <module name="DesignForExtension">
-      <!--
-        We should postpone DesignForExtension Check enforcement till next major release
-        as it will seriously brake backward compatibility with existing usage of our library
-      -->
-      <property name="severity" value="ignore"/>
+      <property name="ignoredAnnotations" value="Override, Test, Before, After, BeforeClass, AfterClass"/>
     </module>
     <module name="FinalClass"/>
     <module name="HideUtilityClassConstructor"/>
@@ -242,7 +245,7 @@
     <module name="AvoidStaticImport"/>
     <module name="CustomImportOrder">
       <property name="customImportOrderRules" value="STATIC###STANDARD_JAVA_PACKAGE###SPECIAL_IMPORTS"/>
-      <property name="specialImportsRegExp" value="org"/>
+      <property name="specialImportsRegExp" value="^org\."/>
       <property name="sortImportsInGroupAlphabetically" value="true"/>
       <property name="separateLineBetweenGroups" value="true"/>
     </module>
@@ -251,7 +254,7 @@
       <property name="file" value="${checkstyle.importcontrol.file}"/>
     </module>
     <module name="ImportOrder">
-      <property name="groups" value="/^javax?\./,org"/>
+      <property name="groups" value="/^java\./,javax,org"/>
       <property name="ordered" value="true"/>
       <property name="separated" value="true"/>
       <property name="option" value="top"/>

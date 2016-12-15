@@ -7,6 +7,9 @@
 <module name="Checker">
     <!-- All checks are from https://github.com/sevntu-checkstyle/sevntu.checkstyle project -->
 
+    <!-- Hard coded until https://issues.apache.org/jira/browse/MCHECKSTYLE-332 is released. -->
+    <property name="cacheFile" value="target/cachefile-sevntu"/>
+
     <!-- Filters -->
     <module name="SuppressionFilter">
         <property name="file" value="${project.basedir}/config/sevntu_suppressions.xml"/>
@@ -42,7 +45,10 @@
              com.google.common.base.Charsets,com.google.common.base.MoreObjects,
              com.google.common.base.Optional,com.google.common.base.Equivalence,
              com.google.common.base.Preconditions,com.google.common.base.Predicate,
-             com.google.common.io.CharSource,com.google.common.annotations.Beta"/>
+             com.google.common.io.CharSource,com.google.common.annotations.Beta,
+             com.google.common.collect.Queues,com.google.common.collect.Sets,
+             com.google.common.collect.Lists,com.google.common.annotations.GwtCompatible,
+             com.google.common.io.Files,com.google.common.collect.TreeTraverser"/>
         </module>
         <module name="ForbidCCommentsInMethods"/>
         <module name="FinalizeImplementationCheck"/>
@@ -108,7 +114,10 @@
             com\.google\.common\.base\.Charsets|com\.google\.common\.base\.MoreObjects|
             com\.google\.common\.base\.Equivalence|com\.google\.common\.base\.Preconditions|
             com\.google\.common\.base\.Optional|com\.google\.common\.io\.CharSource|
-            com\.google\.common\.primitives.*"/>
+            com\.google\.common\.primitives.*|com\.google\.common\.collect\.Sets|
+            com\.google\.common\.collect\.Queues|com\.google\.common\.collect\.Lists|
+            com\.google\.common\.annotations\.GwtCompatible|com\.google\.common\.io\.Files|
+            com\.google\.common\.collect\.TreeTraverser"/>
             <property name="forbiddenImportsExcludesRegexp" value=""/>
         </module>
         <module name="ForbidCertainImports">
@@ -168,5 +177,17 @@
         <module name="SingleBreakOrContinueCheck"/>
         <module name="NumericLiteralNeedsUnderscoreCheck"/>
         <module name="UniformEnumConstantNameCheck" />
+        <module name="ForbidAnnotationElementValueCheck" />
+        <module name="HideUtilityClassConstructorCheck" />
+        <module name="AvoidModifiersForTypesCheck">
+          <property name="forbiddenClassesRegexpProtected" value="Logger"/>
+          <property name="forbiddenClassesRegexpPublic" value="Logger"/>
+          <property name="forbiddenClassesRegexpPackagePrivate" value="Logger"/>
+        </module>
+        <module name="ConstructorWithoutParamsCheck">
+          <property name="classNameFormat" value=".*Exception$"/>
+          <property name="ignoredClassNameFormat" value="UnsupportedOperationException"/>
+        </module>
+        <module name="ReturnCountExtendedCheck" />
     </module>
 </module>
