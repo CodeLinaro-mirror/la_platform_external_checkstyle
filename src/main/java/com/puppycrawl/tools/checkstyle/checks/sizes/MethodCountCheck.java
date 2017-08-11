@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -97,6 +97,7 @@ public final class MethodCountCheck extends AbstractCheck {
             TokenTypes.ENUM_CONSTANT_DEF,
             TokenTypes.ENUM_DEF,
             TokenTypes.INTERFACE_DEF,
+            TokenTypes.ANNOTATION_DEF,
             TokenTypes.METHOD_DEF,
         };
     }
@@ -109,7 +110,9 @@ public final class MethodCountCheck extends AbstractCheck {
     @Override
     public void visitToken(DetailAST ast) {
         if (ast.getType() == TokenTypes.METHOD_DEF) {
-            raiseCounter(ast);
+            if (!counters.isEmpty()) {
+                raiseCounter(ast);
+            }
         }
         else {
             final boolean inInterface = ast.getType() == TokenTypes.INTERFACE_DEF;
@@ -119,10 +122,7 @@ public final class MethodCountCheck extends AbstractCheck {
 
     @Override
     public void leaveToken(DetailAST ast) {
-        if (ast.getType() == TokenTypes.CLASS_DEF
-            || ast.getType() == TokenTypes.INTERFACE_DEF
-            || ast.getType() == TokenTypes.ENUM_CONSTANT_DEF
-            || ast.getType() == TokenTypes.ENUM_DEF) {
+        if (ast.getType() != TokenTypes.METHOD_DEF) {
             final MethodCounter counter = counters.pop();
             checkCounters(counter, ast);
         }
@@ -252,17 +252,15 @@ public final class MethodCountCheck extends AbstractCheck {
          * @return the value of a scope counter
          */
         private int value(Scope scope) {
-            final Integer value = counts.get(scope);
-
+            Integer value = counts.get(scope);
             if (value == null) {
-                return 0;
+                value = 0;
             }
-            else {
-                return value;
-            }
+            return value;
         }
 
         /**
+         * Fetches total number of methods.
          * @return the total number of methods.
          */
         private int getTotal() {

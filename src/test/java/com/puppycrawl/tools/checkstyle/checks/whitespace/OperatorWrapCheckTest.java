@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -24,19 +24,16 @@ import static com.puppycrawl.tools.checkstyle.checks.whitespace.OperatorWrapChec
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.junit.Before;
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
 public class OperatorWrapCheckTest
-    extends BaseCheckTestSupport {
+    extends AbstractModuleTestSupport {
     private DefaultConfiguration checkConfig;
 
     @Before
@@ -45,9 +42,8 @@ public class OperatorWrapCheckTest
     }
 
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "whitespace" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/whitespace/operatorwrap";
     }
 
     @Test
@@ -60,7 +56,7 @@ public class OperatorWrapCheckTest
             "48:30: " + getCheckMessage(MSG_LINE_NEW, "&"),
             "61:30: " + getCheckMessage(MSG_LINE_NEW, "&"),
         };
-        verify(checkConfig, getPath("InputOpWrap.java"), expected);
+        verify(checkConfig, getPath("InputOperatorWrap.java"), expected);
     }
 
     @Test
@@ -72,7 +68,7 @@ public class OperatorWrapCheckTest
             "24:13: " + getCheckMessage(MSG_LINE_PREVIOUS, "&&"),
             "29:13: " + getCheckMessage(MSG_LINE_PREVIOUS, "&&"),
         };
-        verify(checkConfig, getPath("InputOpWrap.java"), expected);
+        verify(checkConfig, getPath("InputOperatorWrap.java"), expected);
     }
 
     @Test
@@ -82,7 +78,7 @@ public class OperatorWrapCheckTest
         final String[] expected = {
             "33:33: " + getCheckMessage(MSG_LINE_NEW, "::"),
         };
-        verify(checkConfig, getPath("InputOpWrap.java"), expected);
+        verify(checkConfig, getPath("InputOperatorWrap.java"), expected);
     }
 
     @Test
@@ -94,7 +90,7 @@ public class OperatorWrapCheckTest
             "31:21: " + getCheckMessage(MSG_LINE_PREVIOUS, "::"),
             "36:21: " + getCheckMessage(MSG_LINE_PREVIOUS, "::"),
         };
-        verify(checkConfig, getPath("InputOpWrap.java"), expected);
+        verify(checkConfig, getPath("InputOperatorWrap.java"), expected);
     }
 
     @Test
@@ -105,7 +101,7 @@ public class OperatorWrapCheckTest
         final String[] expected = {
             "42:13: " + getCheckMessage(MSG_LINE_PREVIOUS, "="),
         };
-        verify(checkConfig, getPath("InputOpWrap.java"), expected);
+        verify(checkConfig, getPath("InputOperatorWrap.java"), expected);
     }
 
     @Test
@@ -115,13 +111,15 @@ public class OperatorWrapCheckTest
         try {
             final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
-            verify(checkConfig, getPath("InputOpWrap.java"), expected);
+            verify(checkConfig, getPath("InputOperatorWrap.java"), expected);
             fail("exception expected");
         }
         catch (CheckstyleException ex) {
-            assertTrue(ex.getMessage().startsWith(
-                    "cannot initialize module com.puppycrawl.tools.checkstyle.TreeWalker - "
-                            + "Cannot set property 'option' to 'invalid_option' in module"));
+            final String messageStart = "cannot initialize module "
+                + "com.puppycrawl.tools.checkstyle.TreeWalker - Cannot set property 'option' to "
+                + "'invalid_option' in module";
+            assertTrue("Invalid exception message, should start with: " + messageStart,
+                ex.getMessage().startsWith(messageStart));
         }
     }
 }

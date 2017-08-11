@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import java.io.File;
-import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -34,14 +32,14 @@ import java.lang.reflect.Method;
 import org.junit.Before;
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.checks.AbstractTypeAwareCheck;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
 @SuppressWarnings("deprecation")
-public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
+public class AbstractTypeAwareCheckTest extends AbstractModuleTestSupport {
     private DefaultConfiguration checkConfig;
 
     @Before
@@ -50,9 +48,8 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
     }
 
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "javadoc" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/javadoc/abstracttypeaware";
     }
 
     @Test
@@ -61,7 +58,8 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
         final Method isSubclass = check.getClass().getSuperclass()
                 .getDeclaredMethod("isSubclass", Class.class, Class.class);
         isSubclass.setAccessible(true);
-        assertFalse((boolean) isSubclass.invoke(check, null, null));
+        assertFalse("Should return false if at least one of the params is null",
+            (boolean) isSubclass.invoke(check, null, null));
     }
 
     @Test
@@ -73,7 +71,7 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
         final Object token = tokenConstructor.newInstance("blablabla", 1, 1);
         final Method toString = token.getClass().getDeclaredMethod("toString");
         final String result = (String) toString.invoke(token);
-        assertEquals("Token[blablabla(1x1)]", result);
+        assertEquals("Invalid toString result", "Token[blablabla(1x1)]", result);
     }
 
     @Test
@@ -92,22 +90,27 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
             regularClassConstructor.newInstance(null, "", new JavadocMethodCheck());
         }
         catch (InvocationTargetException ex) {
-            assertTrue(ex.getCause() instanceof IllegalArgumentException);
-            assertEquals("ClassInfo's name should be non-null", ex.getCause().getMessage());
+            assertTrue("Invalid exception class, expected: IllegalArgumentException.class",
+                ex.getCause() instanceof IllegalArgumentException);
+            assertEquals("Invalid exception message",
+                "ClassInfo's name should be non-null", ex.getCause().getMessage());
         }
 
         final Constructor<?> tokenConstructor = tokenType.getDeclaredConstructor(String.class,
                 int.class, int.class);
         final Object token = tokenConstructor.newInstance("blablabla", 1, 1);
 
+        final JavadocMethodCheck methodCheck = new JavadocMethodCheck();
         final Object regularClass = regularClassConstructor.newInstance(token, "sur",
-                new JavadocMethodCheck());
+                methodCheck);
 
         final Method toString = regularClass.getClass().getDeclaredMethod("toString");
         toString.setAccessible(true);
         final String result = (String) toString.invoke(regularClass);
-        assertEquals("RegularClass[name=Token[blablabla(1x1)], in class=sur, loadable=true,"
-                + " class=null]", result);
+        final String expected = "RegularClass[name=Token[blablabla(1x1)], in class='sur', check="
+                + methodCheck.hashCode() + "," + " loadable=true, class=null]";
+
+        assertEquals("Invalid toString result", expected, result);
 
         final Method setClazz = regularClass.getClass().getDeclaredMethod("setClazz", Class.class);
         setClazz.setAccessible(true);
@@ -116,7 +119,7 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
 
         final Method getClazz = regularClass.getClass().getDeclaredMethod("getClazz");
         getClazz.setAccessible(true);
-        assertNull(getClazz.invoke(regularClass));
+        assertNull("Expected null", getClazz.invoke(regularClass));
     }
 
     @Test
@@ -151,7 +154,8 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
         final Method toString = classAlias.getClass().getDeclaredMethod("toString");
         toString.setAccessible(true);
         final String result = (String) toString.invoke(classAlias);
-        assertEquals("ClassAlias[alias Token[blablabla(1x1)] for Token[blablabla(1x1)]]", result);
+        assertEquals("Invalid toString result",
+            "ClassAlias[alias Token[blablabla(1x1)] for Token[blablabla(1x1)]]", result);
     }
 
     @Test
@@ -163,13 +167,13 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
             "7:8: " + getCheckMessage(MSG_CLASS_INFO, "@throws", "InvalidExceptionName"),
         };
         try {
-            verify(config, getPath("InputLoadErrors.java"), expected);
+            verify(config, getPath("InputAbstractTypeAwareLoadErrors.java"), expected);
         }
         catch (CheckstyleException ex) {
             final IllegalStateException cause = (IllegalStateException) ex.getCause();
-            assertEquals("Unable to get"
-                            + " class information for @throws tag 'InvalidExceptionName'.",
-                    cause.getMessage());
+            assertEquals("Invalid exception message",
+                getCheckMessage(MSG_CLASS_INFO, "@throws", "InvalidExceptionName"),
+                cause.getMessage());
         }
     }
 
@@ -179,6 +183,6 @@ public class AbstractTypeAwareCheckTest extends BaseCheckTestSupport {
         checkConfig.addAttribute("allowUndeclaredRTE", "true");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
-        verify(checkConfig, getPath("InputLoadErrors.java"), expected);
+        verify(checkConfig, getPath("InputAbstractTypeAwareLoadErrors.java"), expected);
     }
 }

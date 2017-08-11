@@ -14,8 +14,1269 @@
   </head>
 
   <body>
-
     <!-- placeholder for a new section -->
+
+    <section name="Release 8.1">
+      <p>Breaking backward compatibility:</p>
+        <ul>
+          <li>
+            Make SuppressionCommentFilter and SuppressWithNearbyCommentFilter children of TreeWalker. Author: Timur <a href="https://github.com/checkstyle/checkstyle/issues/4714">#4714</a>
+          </li>
+          <li>
+            remove AbstractComplexityCheck, AbstractIllegalCheck, AbstractIllegalMethodCheck, AbstractNestedDepthCheck. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4749">#4749</a>
+          </li>
+          <li>
+            ImportControl: Remove deprecated 'url' property. Author: Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/3578">#3578</a>
+          </li>
+          <li>
+            remove deprecated AbstractDeclarationCollector, AbstractFormatCheck, AbstractOptionCheck . Author: Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/4677">#4677</a>
+          </li>
+          <li>
+            FileText should not extends AbstractList. Author: Timur <a href="https://github.com/checkstyle/checkstyle/issues/3034">#3034</a>
+          </li>
+          <li>
+            Move DetailAST log away from AbstractViolationReporter. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3574">#3574</a>
+          </li>
+          <li>
+            api: LocalizedMessages class should be removed. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/3545">#3545</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            SummaryJavadoc: no violation on absent summary and on javadoc where '.' is used not as end of sentense. Author: Sagar <a href="https://github.com/checkstyle/checkstyle/issues/3907">#3907</a>
+          </li>
+          <li>
+            MethodCountCheck with wrong tokens crashes Checkstyle. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/4556">#4556</a>
+          </li>
+          <li>
+            UnusedImportsCheck does not detect parameter types in javadoc block tags. Author: Brent Plump <a href="https://github.com/checkstyle/checkstyle/issues/4606">#4606</a>
+          </li>
+          <li>
+            UnusedImports processJavadoc fails with javadoc tags that span lines. Author: Nathan Naze <a href="https://github.com/checkstyle/checkstyle/issues/2840">#2840</a>
+          </li>
+          <li>
+            some messages are still hardcoded in english. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/3110">#3110</a>
+          </li>
+          <li>
+            EmptyBlock: NPE on annotation declaration. Author: Andrew Kuchev <a href="https://github.com/checkstyle/checkstyle/issues/4472">#4472</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            idea: tenth part of idea violations. Author: vasilyeva, vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4725">#4725</a>
+          </li>
+          <li>
+            idea: sixth part of idea violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4724">#4724</a>
+          </li>
+          <li>
+            idea: seventh part of idea violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4722">#4722</a>
+          </li>
+          <li>
+            idea: fifth part of idea violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4726">#4726</a>
+          </li>
+          <li>
+            idea: eleventh part of idea violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4801">#4801</a>
+          </li>
+          <li>
+            Split BaseCheckTestSupport into AbstractPathTestSupport, AbstractModuleTestSupport, and AbstractTreeTestSupport. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4592">#4592</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-check-header profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4401">#4401</a>
+          </li>
+          <li>
+            activate IntellijIdea inspection InterfaceMayBeAnnotatedFunctional. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/3435">#3435</a>
+          </li>
+          <li>
+            idea: ninth part of idea violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4707">#4707</a>
+          </li>
+          <li>
+            spelling: Fix German translation. Author: FriedrichFroebel
+          </li>
+          <li>
+            Increase coverage of JavadocParser and JavadocLexer. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/4769">#4769</a>
+          </li>
+          <li>
+            idea: third part of violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4713">#4713</a>
+          </li>
+          <li>
+            idea: fourth part of idea violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4723">#4723</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in 'regexp' package . Author: Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/4585">#4585</a>
+          </li>
+          <li>
+            spelling: fix typo in docs. Author: Vladislav Lisetskii
+          </li>
+          <li>
+            add vavr library to our regression testing. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4363">#4363</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-filters profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4396">#4396</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-api profile to 100%. Author: vasilyeva, vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4394">#4394</a>
+          </li>
+          <li>
+            idea: second part of violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4708">#4708</a>
+          </li>
+          <li>
+            Enable IntellijIdea inspection: 'throw' inside 'finally' block. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/3301">#3301</a>
+          </li>
+          <li>
+            idea: eights part of idea violations. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4711">#4711</a>
+          </li>
+          <li>
+            MT mode: Intelllij inspection violations. Author: Andrew Kuchev <a href="https://github.com/checkstyle/checkstyle/issues/4700">#4700</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs for MainTests to 'main' folder. Author: Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/4588">#4588</a>
+          </li>
+          <li>
+            UniquePropertiesCheck.getLineNumber should be private. Author: BBG <a href="https://github.com/checkstyle/checkstyle/issues/4694">#4694</a>
+          </li>
+          <li>
+            suppress NewlineAtEndOfFile on all internal javadoc files. Author: Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/4702">#4702</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in 'ant' package. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4686">#4686</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in header package. Author: BBG, Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/4365">#4365</a>
+          </li>
+          <li>
+            review all suppressed IntellijIdea inspections with comment 'till ...'. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4681">#4681</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in 'javadoc' package . Author: BBG <a href="https://github.com/checkstyle/checkstyle/issues/4586">#4586</a>
+          </li>
+          <li>
+            LeftCurlyCheck: clarify behavior of 'nlow' option after removal of 'maxLineLength'. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3855">#3855</a>
+          </li>
+          <li>
+            Avoid usage of getLines method from FileText. Author: Timur <a href="https://github.com/checkstyle/checkstyle/issues/4641">#4641</a>
+          </li>
+          <li>
+            reevaluate tokens in google config for SeparatorWrapCheck. Author: kazachka <a href="https://github.com/checkstyle/checkstyle/issues/3752">#3752</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checks-misc profile to 100%. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4675">#4675</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in 'checks' package . Author: Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/4587">#4587</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-tree-walker profile to 100%. Author: rnveach, vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4398">#4398</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-main profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4399">#4399</a>
+          </li>
+          <li>
+            ConfigurationLoaderTest::testIncorrectTag is flaky. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/4664">#4664</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-utils profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4395">#4395</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-common profile to 100%. Author: vasilyeva, vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4400">#4400</a>
+          </li>
+          <li>
+            refactoring: CodeSelectorPModel do double copy of collectio in c-tor. Author: Dmytro Kytsmen <a href="https://github.com/checkstyle/checkstyle/issues/3555">#3555</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in 'metrics' package . Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4575">#4575</a>
+          </li>
+          <li>
+            Restore wercker CIs that have custom Checks. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/4582">#4582</a>
+          </li>
+          <li>
+            Fix PMD violations for test code in Checkstyle. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/877">#877</a>
+          </li>
+          <li>
+            Build fails on cobertura:check goal. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4450">#4450</a>
+          </li>
+          <li>
+            Add multi thread mode to checkstyle launcher. Author: Andrew Kuchev <a href="https://github.com/checkstyle/checkstyle/issues/4370">#4370</a>
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 8.0">
+      <p>Breaking backward compatibility:</p>
+        <ul>
+          <li>
+            api changes: make getAcceptableTokens/getRequiredTokens/getDefaultTokens methods as abstract in Check.java. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/605">#605</a>
+          </li>
+          <li>
+            deprecate Checker.setClassloader , replace with Checker.setClassLoader. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/922">#922</a>
+          </li>
+          <li>
+            Remove deprecated Check class. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/4541">#4541</a>
+          </li>
+          <li>
+            CheckstyleAntTask: substitude setConfig(File) with setConfig(String). Author: Michael Diamond <a href="https://github.com/checkstyle/checkstyle/issues/4449">#4449</a>
+          </li>
+          <li>
+            remove deprecated getFilename menthod from FileContents. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/3666">#3666</a>
+          </li>
+          <li>
+            rename STMT in BlockOption class to STATEMENT. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4035">#4035</a>
+          </li>
+          <li>
+            Remove unnecessary text from Javadoc tokens. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/3796">#3796</a>
+          </li>
+          <li>
+            Cache conflict between Maven/Ant and Eclipse/CLI run. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3566">#3566</a>
+          </li>
+        </ul>
+      <p>New:</p>
+        <ul>
+          <li>
+            MethodCountCheck: add ANNOTATION_DEF to toknes to avoid NPE. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4534">#4534</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            some messages are still hardcoded in english. Author: Subbu Dantu, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3110">#3110</a>
+          </li>
+          <li>
+            MethodCountCheck: wrong counting with nested interface definition. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/4540">#4540</a>
+          </li>
+          <li>
+            Indentation: custom annotation not checked. Author: Vikramaditya Kukreja <a href="https://github.com/checkstyle/checkstyle/issues/3134">#3134</a>
+          </li>
+          <li>
+            Javadoc is not parsed correctly in files with only CR newlines. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/2329">#2329</a>
+          </li>
+          <li>
+            CLI Javadoc tree printing does not check placement of Javadoc. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/4405">#4405</a>
+          </li>
+          <li>
+            Javadoc parser: custom tags content should not be parsed as HTML. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/4164">#4164</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            pmd: fix all the remained. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4567">#4567</a>
+          </li>
+          <li>
+            Localized UTs are not stable on Travis. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4316">#4316</a>
+          </li>
+          <li>
+            Add since version to Checkstyle documentation. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/4475">#4475</a>
+          </li>
+          <li>
+            Fix PMD violations for test code in Checkstyle. Author: vasilyeva, vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/877">#877</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in &#39;indentation&#39; package. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4538">#4538</a>
+          </li>
+          <li>
+            Use Spotbugs tool in our build process. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4373">#4373</a>
+          </li>
+          <li>
+            pmd: enable validation on IT java sources. Author: vasilyeva, vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4500">#4500</a>
+          </li>
+          <li>
+            upgrade maven-pmd-plugin to version 3.8. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4342">#4342</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in imports package. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4437">#4437</a>
+          </li>
+          <li>
+            Refactor Javadoc AST Tests. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/4381">#4381</a>
+          </li>
+          <li>
+            pmd: fix JUnitAssertionsShouldIncludeMessage violations in test classes. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4516">#4516</a>
+          </li>
+          <li>
+            pmd: fix TestClassWithoutTestCases violations in test classes. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4518">#4518</a>
+          </li>
+          <li>
+            pmd: fix UselessOverridingMethod violations in test classes . Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4488">#4488</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-utils profile to 100%. Author: vasilyeva, vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4395">#4395</a>
+          </li>
+          <li>
+            refactoring: remove &#39;final&#39; modifier from all arguments of method/c-tor at ImportControlCheck and around. Author: sharang108 <a href="https://github.com/checkstyle/checkstyle/issues/4353">#4353</a>
+          </li>
+          <li>
+            pmd: fix AppendCharacterWithChar violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4494">#4494</a>
+          </li>
+          <li>
+            pmd: fix InsufficientStringBufferDeclaration violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4491">#4491</a>
+          </li>
+          <li>
+            pmd: fix UncommentedEmptyMethodBody violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4495">#4495</a>
+          </li>
+          <li>
+            pmd: fix LoggerIsNotStaticFinal violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4490">#4490</a>
+          </li>
+          <li>
+            pmd: fix NcssMethodCount violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4496">#4496</a>
+          </li>
+          <li>
+            pmd: fix JUnit4TestShouldUseTestAnnotation violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4489">#4489</a>
+          </li>
+          <li>
+            pmd: fix ConfusingTernary violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4493">#4493</a>
+          </li>
+          <li>
+            pmd: fix CommentDefaultAccessModifier violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4492">#4492</a>
+          </li>
+          <li>
+            pmd: fix CheckstyleCustomShortVariable violations in test classes. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4497">#4497</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-common profile to 100%. Author: vasilyeva, vasylieva, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4400">#4400</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-api profile to 100%. Author: vasylieva <a href="https://github.com/checkstyle/checkstyle/issues/4394">#4394</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-tree-walker profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4398">#4398</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in header package. Author: sharang108 <a href="https://github.com/checkstyle/checkstyle/issues/4365">#4365</a>
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 7.8.2">
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            Simple name conflict of Checks from thirdparty checks will cause exception in run time. Author: Luolc, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/4414">#4414</a>
+          </li>
+          <li>
+            3rd party root modules not finding by simple name. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/4417">#4417</a>
+          </li>
+          <li>
+            ASTs should be appended with comment nodes only when javadoc checks are present. ASTs shouldn&#39;t be walked if there are no corresponding types of checks. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/4393">#4393</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            SummaryJavadoc: no violation on javadoc where &#39;.&#39; is used not as end of sentense (fixes in javadoc files only). Author: sagar-shah94 <a href="https://github.com/checkstyle/checkstyle/issues/3907">#3907</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in imports package. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4437">#4437</a>
+          </li>
+          <li>
+            Unstable TreeWalkerTest during coverage execution. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/4445">#4445</a>
+          </li>
+          <li>
+            spelling: fix spelling of name McConnell. Author: Ryan P.C. McQuen
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-utils profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4395">#4395</a>
+          </li>
+          <li>
+            Design a new format of suppression dtd schema to support XPath queries. Author: Timur <a href="https://github.com/checkstyle/checkstyle/issues/4364">#4364</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in modifier package. Author: Subbu Dantu <a href="https://github.com/checkstyle/checkstyle/issues/4431">#4431</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-checkstyle-common profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4400">#4400</a>
+          </li>
+          <li>
+            pitest: increase mutation coverage for pitest-check-header profile to 100%. Author: vasilyeva <a href="https://github.com/checkstyle/checkstyle/issues/4401">#4401</a>
+          </li>
+        </ul>
+    </section>
+    <section name="Release 7.8.1">
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            problem with usage of third-party Check libraries and checkstyle 7.8. Author: rnveach, Roman Ivanov
+                <a href="https://github.com/checkstyle/checkstyle/issues/4387">#4387</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            pitest: increase mutation coverage for pitest-check-annotation profile to 100%. Author: vasilyeva
+                <a href="https://github.com/checkstyle/checkstyle/issues/4402">#4402</a>
+          </li>
+          <li>
+            pitest: create profile for non-checks code . Author: vasilyeva
+                <a href="https://github.com/checkstyle/checkstyle/issues/4367">#4367</a>
+          </li>
+        </ul>
+    </section>
+    <section name="Release 7.8">
+      <p>New:</p>
+        <ul>
+          <li>
+            ImportControl: new strategyOnMismatch property to xml file structure. Author: Tima
+                <a href="https://github.com/checkstyle/checkstyle/issues/4274">#4274</a>
+          </li>
+          <li>
+            NoWhitespaceAfter: add support for method reference operator (new Acceptable token). Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/3950">#3950</a>
+          </li>
+          <li>
+            LocalFinalVariableName: not validating try-with-resource variables (new Acceptable token). Author: vasilyeva
+                <a href="https://github.com/checkstyle/checkstyle/issues/3348">#3348</a>
+          </li>
+          <li>
+            IllegalImport: new property illegalClasses to let blacklist certain classes import. Author: Tima
+                <a href="https://github.com/checkstyle/checkstyle/issues/3449">#3449</a>
+          </li>
+          <li>
+            ExplicitInitialization: new property &#39;onlyObjectReferences&#39;. Author: Subbu Dantu
+                <a href="https://github.com/checkstyle/checkstyle/issues/2399">#2399</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            Javadoc parser: Package names should permit digits in their name. Author: Piyush Sharma
+                <a href="https://github.com/checkstyle/checkstyle/issues/4349">#4349</a>
+          </li>
+          <li>
+            Expand exception violation when haltOnException is off. Author: rnveach
+                <a href="https://github.com/checkstyle/checkstyle/issues/4350">#4350</a>
+          </li>
+          <li>
+            CacheFile: violation on external resource will invalidate entire cache even if no changes are made. Author: rnveach
+                <a href="https://github.com/checkstyle/checkstyle/issues/4101">#4101</a>
+          </li>
+          <li>
+            RequireThis: False positive for lambda parameters. Author: Piyush Sharma
+                <a href="https://github.com/checkstyle/checkstyle/issues/4207">#4207</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            bump version for sevnu-checkstyle. Author: Roman Ivanov
+          </li>
+          <li>
+            publish all dtd schemas to sourceforge site automatically. Author: Andrei Selkin, Roman Ivanov
+                <a href="https://github.com/checkstyle/checkstyle/issues/4341">#4341</a>
+          </li>
+          <li>
+            Use reflection to load Checks base on checkstyle_packages.xml. Author: Luolc
+                <a href="https://github.com/checkstyle/checkstyle/issues/3607">#3607</a>
+          </li>
+          <li>
+            upgrade maven-pmd-plugin to version 3.8. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4342">#4342</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in coding package. Author: slava ganyaev, Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4165">#4165</a>
+          </li>
+          <li>
+            ImportControl: blacklist mode. Author: Tima
+                <a href="https://github.com/checkstyle/checkstyle/issues/3451">#3451</a>
+          </li>
+          <li>
+            Localized UTs are not stable on Travis. Author: Roman Ivanov
+                <a href="https://github.com/checkstyle/checkstyle/issues/4316">#4316</a>
+          </li>
+          <li>
+            moved more variables inside if blocks to reduce execution. Author: rnveach
+                <a href="https://github.com/checkstyle/checkstyle/issues/4343">#4343</a>
+          </li>
+          <li>
+            spelling: Improve grammar of usage.distance.extend. Author: Jaron Thatcher
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in annotation package. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4313">#4313</a>
+          </li>
+          <li>
+            Revert &quot;Revert &quot;config: bump maven-surefire-xxxxxx to 2.20&quot; due to unstable locale UTs #4316&quot;. Author: Roman Ivanov
+          </li>
+          <li>
+            moved variables inside if blocks to reduce execution time. Author: rnveach
+                <a href="https://github.com/checkstyle/checkstyle/issues/4328">#4328</a>
+          </li>
+          <li>
+            doc: add link to contributing instructions to CONTRIBUTING.md. Author: Nathan Naze
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in design package. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4314">#4314</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/3891">#3891</a>
+          </li>
+          <li>
+            Wercker CI is unstable while cloning repositories. Author: Roman Ivanov
+                <a href="https://github.com/checkstyle/checkstyle/issues/4329">#4329</a>
+          </li>
+          <li>
+            Revert &quot;config: bump maven-surefire-xxxxxx to 2.20&quot; due to unstable locale UTs #4316. Author: Roman Ivanov
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for PackageName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4172">#4172</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for MemberName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4151">#4151</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for MethodName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4158">#4158</a>
+          </li>
+          <li>
+            move all dtd schemas to sourceforge site. Author: Andrei Selkin
+                <a href="https://github.com/checkstyle/checkstyle/issues/1571">#1571</a>
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 7.7">
+      <p>New:</p>
+        <ul>
+          <li>
+            Ant: accept path in addition to fileset option. Author: Andrew Kuchev
+                <a href="https://github.com/checkstyle/checkstyle/issues/3312">#3312</a>
+          </li>
+          <li>
+            SeparatorWrap: add support for method reference operator. Author: Luolc
+                <a href="https://github.com/checkstyle/checkstyle/issues/3951">#3951</a>
+          </li>
+          <li>
+            NoWhitespaceBefore: add support for method reference operator. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/3949">#3949</a>
+          </li>
+          <li>
+            RightCurlyCheck: add support for lambda. Author: Vladislav Lisetskii
+                <a href="https://github.com/checkstyle/checkstyle/issues/3546">#3546</a>
+          </li>
+          <li>
+            ParenPad: thinks precedence parens are a METHOD_CALL instead of an EXPR, new token TokenTypes.DOT should be supported. Author: Subbu Dantu
+                <a href="https://github.com/checkstyle/checkstyle/issues/3048">#3048</a>
+          </li>
+          <li>
+            DefaultComesLast: new option skipIfLastAndSharedWithCase to raise violation if default doesn&#39;t share case. Author: Sagar
+                <a href="https://github.com/checkstyle/checkstyle/issues/4078">#4078</a>
+          </li>
+          <li>
+            ClassDataAbstractionCoupling and ClassFanOutComplexity: property to exclude packages. Author: Andrew Kuchev
+                <a href="https://github.com/checkstyle/checkstyle/issues/3309">#3309</a>
+          </li>
+          <li>
+            ClassDataAbstractionCoupling : Add a excludeClassesRegexps property  . Author: Tima
+                <a href="https://github.com/checkstyle/checkstyle/issues/3234">#3234</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            NPathComplexity ignores multi-part boolean expressions . Author: kazachka
+                <a href="https://github.com/checkstyle/checkstyle/issues/56">#56</a>
+          </li>
+          <li>
+            ArrayTrailingComma: Extra coma is required in multiline array value. Author: Vladislav Lisetskii
+                <a href="https://github.com/checkstyle/checkstyle/issues/1509">#1509</a>
+          </li>
+          <li>
+            EmptyBlock should process LITERAL_DEFAULT. Author: Piyush Sharma
+                <a href="https://github.com/checkstyle/checkstyle/issues/4159">#4159</a>
+          </li>
+          <li>
+            Take &quot;break&quot; into consideration in FinalLocalVariable. Author: Luolc
+                <a href="https://github.com/checkstyle/checkstyle/issues/4082">#4082</a>
+          </li>
+          <li>
+            RequireThis treats local variables as properties. Author: Piyush Sharma
+                <a href="https://github.com/checkstyle/checkstyle/issues/3423">#3423</a>
+          </li>
+          <li>
+            Exception message not informative enough for users on incorrect parent. Author: Subbu Dantu
+                <a href="https://github.com/checkstyle/checkstyle/issues/2186">#2186</a>
+          </li>
+          <li>
+            EmptyBlock: can&#39;t get violation from case token. Author: Piyush Sharma
+                <a href="https://github.com/checkstyle/checkstyle/issues/3839">#3839</a>
+          </li>
+          <li>
+            RightCurly: False negative on multiblock tokens with ALONE_OR_SINGLELINE option. Author: Vladislav Lisetskii
+                <a href="https://github.com/checkstyle/checkstyle/issues/4091">#4091</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            Split and Organize Checkstyle inputs by Test for InterfaceTypeParameterName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4142">#4142</a>
+          </li>
+          <li>
+            ReturnCount: enforce max=1 over checkstyle code. Author: Vladislav Lisetskii
+                <a href="https://github.com/checkstyle/checkstyle/issues/3496">#3496</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test in the blocks package. Author: Subbu Dantu, Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4220">#4220</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for ClassTypeParameterName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4137">#4137</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for CatchParameterName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4136">#4136</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for ConstantName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4141">#4141</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for checks in coding package. Author: slava ganyaev, Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4165">#4165</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for SingleSpaceSeparator. Author: Jun Lin
+                <a href="https://github.com/checkstyle/checkstyle/issues/4080">#4080</a>
+          </li>
+          <li>
+            Fix new TeamCity violations. Author: Roman Ivanov
+                <a href="https://github.com/checkstyle/checkstyle/issues/4250">#4250</a>
+          </li>
+          <li>
+            spelling: unify THIRDPARTY_PACKAGE into THIRD_PARTY_PACKAGE. Author: Yusuke Matsubara
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for NoLineWrap. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/3933">#3933</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for OuterTypeNumber. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4043">#4043</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for ParentPad. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4062">#4062</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for StaticVariableName. Author: Akshita
+                <a href="https://github.com/checkstyle/checkstyle/issues/4208">#4208</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for NoWhitespaceAfter. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/3931">#3931</a>
+          </li>
+          <li>
+            Expand missing testing for PropertyCacheFile tests. Author: Andrei Selkin
+                <a href="https://github.com/checkstyle/checkstyle/issues/3650">#3650</a>
+          </li>
+          <li>
+            Adding IDEA project files to gitignore and excluding them from checkstyle list. Author: Tima
+                <a href="https://github.com/checkstyle/checkstyle/issues/4209">#4209</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for MethodTypeParameterName. Author: Janine Freitas
+                <a href="https://github.com/checkstyle/checkstyle/issues/4168">#4168</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for ParameterName. Author: Shubham Kumar
+                <a href="https://github.com/checkstyle/checkstyle/issues/4191">#4191</a>
+          </li>
+          <li>
+            Add suppression of .DS_Store for NewlineAtEndOfFile. Author: Luolc
+                <a href="https://github.com/checkstyle/checkstyle/issues/4176">#4176</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for WhitespaceAround. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/3898">#3898</a>
+          </li>
+          <li>
+            Verifying tokens in checkstyle config handles default tokens wrong. Author: rnveach
+                <a href="https://github.com/checkstyle/checkstyle/issues/4119">#4119</a>
+          </li>
+          <li>
+            spelling: fix grammar in messages.properties for indentation package. Author: Vladislav Lisetskii
+          </li>
+          <li>
+            Javadoc for try-with-resources tokens is not good enough. Author: Subbu Dantu
+                <a href="https://github.com/checkstyle/checkstyle/issues/2899">#2899</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for FileTabCharacter. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/3959">#3959</a>
+          </li>
+          <li>
+            Fix new TeamCity violations. Author: Vladislav Lisetskii
+                <a href="https://github.com/checkstyle/checkstyle/issues/3616">#3616</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for LocalVariableName. Author: Dmytro Kytsmen
+                <a href="https://github.com/checkstyle/checkstyle/issues/4150">#4150</a>
+          </li>
+          <li>
+            Formatting issue in documentation. Author: sagar shah
+                <a href="https://github.com/checkstyle/checkstyle/issues/3902">#3902</a>
+          </li>
+          <li>
+            doc: fix documentation for METHOD_REF token. Author: Subbu Dantu
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for LocalFinalVariableName. Author: kurileo
+                <a href="https://github.com/checkstyle/checkstyle/issues/4144">#4144</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for NoWhitespaceBefore. Author: Subbu Dantu
+                <a href="https://github.com/checkstyle/checkstyle/issues/3930">#3930</a>
+          </li>
+          <li>
+            Enforce EndOfLine symbols at the end of  all files in checkstyle repository. Author: Vikramaditya Kukreja
+                <a href="https://github.com/checkstyle/checkstyle/issues/3072">#3072</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test. Author: slava ganyaev
+                <a href="https://github.com/checkstyle/checkstyle/issues/3891">#3891</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for ParameterNumber. Author: GabrielBercaru
+                <a href="https://github.com/checkstyle/checkstyle/issues/4090">#4090</a>
+          </li>
+          <li>
+            RightCurly: update documentation for singleline statements with SAME option. Author: Vladislav Lisetskii
+                <a href="https://github.com/checkstyle/checkstyle/issues/4085">#4085</a>
+          </li>
+          <li>
+            spelling: fix typos in tests. Author: Vladislav Lisetskii
+          </li>
+          <li>
+            spelling: fix typos in xdocs. Author: Vladislav Lisetskii
+          </li>
+          <li>
+            Fix typo in @serialField javadoc tag validation. Author: Vladislav Lisetskii
+                <a href="https://github.com/checkstyle/checkstyle/issues/4126">#4126</a>
+          </li>
+          <li>
+            spelling: fix some typos in code/javadoc/comments. Author: Vladislav Lisetskii
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for AbstractClassName. Author: vasilyeva
+                <a href="https://github.com/checkstyle/checkstyle/issues/4106">#4106</a>
+          </li>
+          <li>
+            pitest: skip Uts execution as pitest do this for wihtou mutation mode. Author: Roman Ivanov
+                <a href="https://github.com/checkstyle/checkstyle/issues/4104">#4104</a>
+          </li>
+          <li>
+            changed loops to end execution early. Author: rnveach
+                <a href="https://github.com/checkstyle/checkstyle/issues/4102">#4102</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for LineLength. Author: MikhailovOlegM
+                <a href="https://github.com/checkstyle/checkstyle/issues/4013">#4013</a>
+          </li>
+          <li>
+            Grammar mistakes in PULL_REQUEST_TEMPLATE.md. Author: unrealwork
+                <a href="https://github.com/checkstyle/checkstyle/issues/4098">#4098</a>
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 7.6.1">
+      <p>New:</p>
+        <ul>
+          <li>
+            NoLineWrap: add support for static imports. Author: Vikramaditya Kukreja<a href="https://github.com/checkstyle/checkstyle/issues/3892"> #3892</a>
+          </li>
+          <li>
+            PackageDeclaration: new property matchDirectoryStructure to match the package name to directory name of source file. Author: Vikramaditya Kukreja<a href="https://github.com/checkstyle/checkstyle/issues/3437"> #3437</a>
+          </li>
+          <li>
+            ParenPad: add LAMBDA token support. Author: Andrew<a href="https://github.com/checkstyle/checkstyle/issues/3329"> #3329</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            SummaryJavadoc: need special processing of inheritDoc tag. Author: Sagar<a href="https://github.com/checkstyle/checkstyle/issues/3908"> #3908</a>
+          </li>
+          <li>
+            Indentation check fails for Line Wrapped Anonymous Inner Class with LCurly on newline. Author: Andrew Kuchev<a href="https://github.com/checkstyle/checkstyle/issues/3612"> #3612</a>
+          </li>
+          <li>
+            Regression false-positive FinalLocalVariable. Author: Luolc<a href="https://github.com/checkstyle/checkstyle/issues/3172"> #3172</a>
+          </li>
+          <li>
+            ImportControlLoader does not close InputStream and leaks filehandles when xml is malformed. Author: Giorgos Gaganis<a href="https://github.com/checkstyle/checkstyle/issues/3962"> #3962</a>
+          </li>
+          <li>
+            RightCurly: ALONE option doen&#39;t work for a singleline IF. Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/4044"> #4044</a>
+          </li>
+          <li>
+            Test failed due to locale message settings. (with non-English locale settings). Author: Luolc<a href="https://github.com/checkstyle/checkstyle/issues/3896"> #3896</a>
+          </li>
+          <li>
+            Control Characters are not skipped with google_checks config. Author: Luolc<a href="https://github.com/checkstyle/checkstyle/issues/3700"> #3700</a>
+          </li>
+          <li>
+            WhitespaceAfterCheck: problem with multiline typecast. Author: Andrew Kuchev<a href="https://github.com/checkstyle/checkstyle/issues/3850"> #3850</a>
+          </li>
+          <li>
+            try to avoid non jdk runtime exceptions in code. Author: Vladislav Lisetskii<a href="https://github.com/checkstyle/checkstyle/issues/3763"> #3763</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            README: broken link. Author: unrealwork<a href="https://github.com/checkstyle/checkstyle/issues/4093"> #4093</a>
+          </li>
+          <li>
+            Wrong German translation of declaration.order.access in messages_de.properties. Author: sirdis<a href="https://github.com/checkstyle/checkstyle/issues/4081"> #4081</a>
+          </li>
+          <li>
+            Perform refactoring of AnnotationLocationCheck to increase code readability. Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/4055"> #4055</a>
+          </li>
+          <li>
+            google_checks: update to most recent version of style guide ( Feb 28, 2017 ). Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/3888"> #3888</a>
+          </li>
+          <li>
+            spelling: fix spelling and punctuation in comments (RightCurly). Author: Andrei Selkin
+          </li>
+          <li>
+            google_checks: update to most recent version of style guide (3 November 2016). Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/3755"> #3755</a>
+          </li>
+          <li>
+            NPath for empty block is 1. Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/4045"> #4045</a>
+          </li>
+          <li>
+            Add new setting in Beginning Development for IDEA docs. Author: Vikramaditya Kukreja<a href="https://github.com/checkstyle/checkstyle/issues/4030"> #4030</a>
+          </li>
+          <li>
+            doc: fix typos in Travis PR validation messages. Author: Vladislav Lisetskii
+          </li>
+          <li>
+            UTs should not use ROOT locale when they test violation/error message . Author: Luolc<a href="https://github.com/checkstyle/checkstyle/issues/3989"> #3989</a>
+          </li>
+          <li>
+            wercker ci should have most of testing launches on real code to shorten time of Travis execution. Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/3798"> #3798</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for SeparatorWrap. Author: Sagar<a href="https://github.com/checkstyle/checkstyle/issues/3904"> #3904</a>
+          </li>
+          <li>
+            doc: update documentation for usage of &quot;period&quot; property at SummaryJavadoc . Author: Sagar<a href="https://github.com/checkstyle/checkstyle/issues/3906"> #3906</a>
+          </li>
+          <li>
+            spelling: corrected sentence. Author: Sagar
+          </li>
+          <li>
+            EmptyLineSeparator check not enforcing empty line after class def, enum def or interface def tokens. Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/3089"> #3089</a>
+          </li>
+          <li>
+            spelling: change &#39;suite&#39; to &#39;suit&#39;. Author: ljacqu
+          </li>
+          <li>
+            WritingChecks: add documentation on java grammar. Author: Sagar<a href="https://github.com/checkstyle/checkstyle/issues/3883"> #3883</a>
+          </li>
+          <li>
+            expand documentation on METHOD_REF token. Author: Luolc<a href="https://github.com/checkstyle/checkstyle/issues/3731"> #3731</a>
+          </li>
+          <li>
+            circleci: provide ability to skip CI executions base on commit files. Author: Vladislav Lisetskii<a href="https://github.com/checkstyle/checkstyle/issues/3869"> #3869</a>
+          </li>
+          <li>
+            RequireThisCheck is not fully covered with UTs. Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/3848"> #3848</a>
+          </li>
+          <li>
+            spelling: fix typo in documentation. Author: Craig P. Motlin
+          </li>
+          <li>
+            Code coverage is not working for certain classes in checkstyle. Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/3843"> #3843</a>
+          </li>
+          <li>
+            Travis faliure: &quot;sonatype-nexus-staging not found&quot; during release. Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/3868"> #3868</a>
+          </li>
+          <li>
+            DetailAst class unclear logic in addChilld method. Author: Abulfaz Ahmadov <a href="https://github.com/checkstyle/checkstyle/issues/3491"> #3491</a>
+          </li>
+          <li>
+            make code coverage for MainFrameModel 100%. Author: Xiao Pu <a href="https://github.com/checkstyle/checkstyle/issues/3648"> #3648</a>
+          </li>
+          <li>
+            Refactiring for RightCurlyCheck.java. Author: sagar shah <a href="https://github.com/checkstyle/checkstyle/issues/3685"> #3685</a>
+          </li>
+          <li>
+            Travis faliure: "sonatype-nexus-staging not found" during release. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3868"> #3868</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for WhitespaceAfterCheck. Author: Pedro Portela <a href="https://github.com/checkstyle/checkstyle/issues/3897"> #3897</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for TypecastParenPad. Author: Piyush Sharma <a href="https://github.com/checkstyle/checkstyle/issues/3900"> #3900</a>
+          </li>
+          <li>
+            CommitValidationTest: add character limit to line. Author: sagar shah <a href="https://github.com/checkstyle/checkstyle/issues/3910"> #3910</a>
+          </li>
+          <li>
+            doc: add examples for xdoc for ArrayTrailingComma. Author: Pedro Portela <a href="https://github.com/checkstyle/checkstyle/issues/3943"> #3943</a>
+          </li>
+          <li>
+            DetailASTTest: 'checkTree' failing on deep AST tree. Author: LoLo <a href="https://github.com/checkstyle/checkstyle/issues/3961"> #3961</a>
+          </li>
+          <li>
+            remove from Input files "Compilable with Java8". Author: LoLo <a href="https://github.com/checkstyle/checkstyle/issues/3965"> #3965</a>
+          </li>
+          <li>
+            Indentation UTs should not use ROOT locale when they test violation/error message. Author: LoLo <a href="https://github.com/checkstyle/checkstyle/issues/4003"> #4003</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for OperatorWrap. Author: Nikhil Gupta <a href="https://github.com/checkstyle/checkstyle/issues/3929"> #3929</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for MethodParamPad. Author: Nikhil Gupta <a href="https://github.com/checkstyle/checkstyle/issues/3954"> #3954</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for GenericWhitespace. Author: subkrish <a href="https://github.com/checkstyle/checkstyle/issues/3958"> #3958</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for EmptyForInitializerPadCheck. Author: samuel-gu <a href="https://github.com/checkstyle/checkstyle/issues/3970"> #3970</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for EmptyForIteratorPad. Author: shivanshsoni <a href="https://github.com/checkstyle/checkstyle/issues/3976"> #3976</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for EmptyLineSeparator. Author: anudeepti2004 <a href="https://github.com/checkstyle/checkstyle/issues/3985"> #3985</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for AnonInnerLength. Author: samuel-gu <a href="https://github.com/checkstyle/checkstyle/issues/3986"> #3986</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for ExecutableStatementCount. Author: GabrielBercaru <a href="https://github.com/checkstyle/checkstyle/issues/3991"> #3991</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for FileLength. Author: Grigorii Shevchenko <a href="https://github.com/checkstyle/checkstyle/issues/3999"> #3999</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for MethodCount. Author: timurt <a href="https://github.com/checkstyle/checkstyle/issues/4014"> #4014</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for MethodLength. Author: GabrielBercaru <a href="https://github.com/checkstyle/checkstyle/issues/4042"> #4042</a>
+          </li>
+          <li>
+            Split and Organize Checkstyle inputs by Test for AbbreviationAsWordInName. Author: Igor Shmagrinskiy <a href="https://github.com/checkstyle/checkstyle/issues/4095"> #4095</a>
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 7.6">
+      <p>New:</p>
+        <ul>
+          <li>
+            add allowEmptyCatches parameter to WhitespaceAroundCheck. Author: liscju<a href="https://github.com/checkstyle/checkstyle/issues/3841"> #3841</a>
+          </li>
+          <li>
+            NoWhitespaceBefore: Add support for varargs. Author: Robert Painsi<a href="https://github.com/checkstyle/checkstyle/issues/3718"> #3718</a>
+          </li>
+          <li>
+            Google style: allow single character variables. Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/3702"> #3702</a>
+          </li>
+          <li>
+            NPathComplexityCheck: set of tokens should not be customizable by user. Author: kazachka<a href="https://github.com/checkstyle/checkstyle/issues/3797"> #3797</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            DesignForExtension: order of annotations change violation. Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/3830"> #3830</a>
+          </li>
+          <li>
+            AbbreviationAsWordInName: confusing violation message. Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3721"> #3721</a>
+          </li>
+          <li>
+            Fix AbstractTypeAwareCheck when dealing with nested interfaces. Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3835"> #3835</a>
+          </li>
+          <li>
+            IllegalTokenText in google_checks should not has BACKSPACE character . Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3701"> #3701</a>
+          </li>
+          <li>
+            IndentationCheck: catch child indentation not checked. Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3803"> #3803</a>
+          </li>
+          <li>
+            Indentation: Annotation with RParen on new line when followed by other annotations causes invalid expectation. Author: shawn.kovalchick<a href="https://github.com/checkstyle/checkstyle/issues/3733"> #3733</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            Code coverage is not working for certain classes in checkstyle. Author: Andrei Selkin<a href="https://github.com/checkstyle/checkstyle/issues/3843"> #3843</a>
+          </li>
+          <li>
+            ImportControl: improve xdoc documentation. Author: Jochen Van de Velde<a href="https://github.com/checkstyle/checkstyle/issues/2935"> #2935</a>
+          </li>
+          <li>
+            reevaluate tokens in IllegalTokenText. Author: Vladislav Lisetskii<a href="https://github.com/checkstyle/checkstyle/issues/3729"> #3729</a>
+          </li>
+          <li>
+            reevaluate &#39;default&#39; and &#39;case&#39; in google config for EmptyBlock. Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3748"> #3748</a>
+          </li>
+          <li>
+            reevaluate tokens in checkstyle config for NeedBraces. Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3735"> #3735</a>
+          </li>
+          <li>
+            Config: forbid assert token by Illegal token Check. Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3751"> #3751</a>
+          </li>
+          <li>
+            reevaluate tokens in google config for OperatorWrapCheck. Author: rnveach<a href="https://github.com/checkstyle/checkstyle/issues/3749"> #3749</a>
+          </li>
+          <li>
+            messages_ja.properties contains funny (wrongly machine-translated) messages. Author: SATO Yusuke<a href="https://github.com/checkstyle/checkstyle/issues/3831"> #3831</a>
+          </li>
+          <li>
+            config: Remove redundant and incorrect rules from import control configuration. Author: Jochen Van de Velde<a href="https://github.com/checkstyle/checkstyle/issues/3736"> #3736</a>
+          </li>
+          <li>
+            travis should skip execution if configs of other CIs are changed. Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/3818"> #3818</a>
+          </li>
+          <li>
+            doc: Add notes on import control config for inner classes. Author: Jochen Van de Velde
+          </li>
+          <li>
+            Rename method in CheckUtil. Author: Vladislav Lisetskii<a href="https://github.com/checkstyle/checkstyle/issues/3820"> #3820</a>
+          </li>
+          <li>
+            wercker ci should have most of testing launches on real code to shorten time of Travis execution. Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/3798"> #3798</a>
+          </li>
+          <li>
+            Typo in website documentation for JavadocMethod.. Author: Roman Ivanov<a href="https://github.com/checkstyle/checkstyle/issues/3800"> #3800</a>
+          </li>
+          <li>
+            doc: Known API issues was added to reference #3810. Author: Roman Ivanov
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 7.5.1">
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            PackageObjectFactory hides real exception. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3778">#3778</a>
+          </li>
+          <li>
+            RightCurly: handling of try-with-resources on several lines with CS 7.5. Author: rnveach, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3776">#3776</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            Add the Hibernate Search project to the Checkstyle CI. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3790">#3790</a>
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 7.5">
+      <p>Breaking backward compatibility:</p>
+        <ul>
+          <li>
+            ParameterName: deprecate &#39;scope&#39; and &#39;excludeScope&#39; properties, introduce new property &#39;accessModifiers&#39;. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/3675">#3675</a>
+          </li>
+        </ul>
+      <p>New:</p>
+        <ul>
+          <li>
+            Ant: Cannot override default Checker. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3530">#3530</a>
+          </li>
+          <li>
+            ImportControl should have property which allows to validate specified file path. Author: Jochen Van de Velde <a href="https://github.com/checkstyle/checkstyle/issues/3462">#3462</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            NullPointerException in AbstractHeaderCheck when cache file specified and no header file. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3771">#3771</a>
+          </li>
+          <li>
+            RequireThisCheck doesn&#39;t see outer classes for anonymous classes. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3041">#3041</a>
+          </li>
+          <li>
+            NPE on type parameter annotations for this. Author: Markus Rathgeb <a href="https://github.com/checkstyle/checkstyle/issues/3732">#3732</a>
+          </li>
+          <li>
+            UnusedImports behaviour is different from documentation. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/3741">#3741</a>
+          </li>
+          <li>
+            Javadoc: Column number of DetailNode is always 0 for first line. Author: kazachka <a href="https://github.com/checkstyle/checkstyle/issues/3507">#3507</a>
+          </li>
+          <li>
+            FallThrough check doesn&#39;t correctly handle try-with-resources. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3509">#3509</a>
+          </li>
+          <li>
+            RedundantModifier: no violation on final enum field methods. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3582">#3582</a>
+          </li>
+          <li>
+            NPE in RightCurly with LITERAL_DO on do-while without curly braces. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3681">#3681</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            reevaluate tokens in google config for NeedBracesCheck. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3753">#3753</a>
+          </li>
+          <li>
+            refactoring: RightCurlyCheck code expression. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3764">#3764</a>
+          </li>
+          <li>
+            Verify tokens in google config. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3740">#3740</a>
+          </li>
+          <li>
+            Verify tokens in checkstyle config. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3720">#3720</a>
+          </li>
+          <li>
+            Strive for 100% mutation coverage. Author: rnveach, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3708">#3708</a>
+          </li>
+          <li>
+            doc: Fix typo in config_imports.xml. Author: Jochen Van de Velde
+          </li>
+          <li>
+            Investigate pitest tool. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3271">#3271</a>
+          </li>
+          <li>
+            add pgjdbc project at NoErrorTest group of tests . Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3670">#3670</a>
+          </li>
+          <li>
+            use shippable CI in testing. Author: Oleg Efremenkov <a href="https://github.com/checkstyle/checkstyle/issues/3316">#3316</a>
+          </li>
+          <li>
+            doc: fix the escaping of AvoidEscapedUnicodeCharactersCheck&#39;s javadocs. Author: Michael Diamond
+          </li>
+          <li>
+            use new checks and new properties from sevntu.checkstyle project . Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3064">#3064</a>
+          </li>
+          <li>
+            CI special phase to enforce 644 permissions on all files. Author: Roman Ivanov, MaksimP <a href="https://github.com/checkstyle/checkstyle/issues/3683">#3683</a>
+          </li>
+          <li>
+            create xdoc for FileContentsHolder. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3664">#3664</a>
+          </li>
+          <li>
+            doc: Fix incorrect documentation for SuppressWithNearbyCommentFilter. Author: Charlie Pai
+          </li>
+          <li>
+            doc: how to generate sources after import project to IntelijIdea. Author: Roman Ivanov
+          </li>
+        </ul>
+    </section>
+
+    <section name="Release 7.4">
+      <p>New:</p>
+        <ul>
+          <li>
+            Support LITERAL_SYNCHRONIZED token for NoWhitespaceAfter Rule. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2803">#2803</a>
+          </li>
+          <li>
+            google_checks.xml : NO space is allowed method method name and its arguments. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2809">#2809</a>
+          </li>
+          <li>
+            Support more tokens in WhitespaceAfter check. Author: MaksimP <a href="https://github.com/checkstyle/checkstyle/issues/3333">#3333</a>
+          </li>
+          <li>
+            Checker: option to allow printing exception as violation and continue execution. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3611">#3611</a>
+          </li>
+          <li>
+            ImportControl: allow to load files from resources. Author: Jochen Van de Velde <a href="https://github.com/checkstyle/checkstyle/issues/3450">#3450</a>
+          </li>
+        </ul>
+      <p>Bug fixes:</p>
+        <ul>
+          <li>
+            NullPointerException when using NeedBraces with tokens LITERAL_CASE, LITERAL_DEFAULT. Author: liscju <a href="https://github.com/checkstyle/checkstyle/issues/3655">#3655</a>
+          </li>
+          <li>
+            CustomImportOrder should check that import groups are separated by one line only. Author: kazachka <a href="https://github.com/checkstyle/checkstyle/issues/3551">#3551</a>
+          </li>
+          <li>
+            RightCurly was misconfigured in google_checks.xml for do-while blocks. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3678">#3678</a>
+          </li>
+          <li>
+            keep a map of Check name and it package in source to avoid brute force load by PackageObjectFactory from all packages. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3184">#3184</a>
+          </li>
+          <li>
+            Duplicated Checks in google_checks.xml config should have &quot;id&quot;. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3662">#3662</a>
+          </li>
+          <li>
+            skip unnecessary exception &#39;Severity not set, ignoring exception&#39;. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3657">#3657</a>
+          </li>
+          <li>
+            EmptyLineSeparator causing violation in `package-info.java`. Author: kazachka <a href="https://github.com/checkstyle/checkstyle/issues/3426">#3426</a>
+          </li>
+          <li>
+            FinalLocalVariable should not to check multi-catch variables. Author: liscju <a href="https://github.com/checkstyle/checkstyle/issues/3617">#3617</a>
+          </li>
+          <li>
+            ImportOrder: Check that import groups aren&#39;t separated internally. Author: linelect <a href="https://github.com/checkstyle/checkstyle/issues/2143">#2143</a>
+          </li>
+        </ul>
+      <p>Notes:</p>
+        <ul>
+          <li>
+            update documentation about getAcceptableTokens for javadoc Checks. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3672">#3672</a>
+          </li>
+          <li>
+            update documentation for VariableDeclarationUsageDistance with allowedDistance = 0. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3665">#3665</a>
+          </li>
+          <li>
+            Module term and usage is confusing in test area. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3667">#3667</a>
+          </li>
+          <li>
+            Using the SPDX identifier for the license name. Author: Robert Reiz <a href="https://github.com/checkstyle/checkstyle/issues/3653">#3653</a>
+          </li>
+          <li>
+            XDoc: extend validation to Checker and TreeWalker. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3622">#3622</a>
+          </li>
+          <li>
+            travis: use standalone shell files . Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3632">#3632</a>
+          </li>
+          <li>
+            CustomImportControl bad document examples that could lead to false positive on &#39;special group&#39;. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3590">#3590</a>
+          </li>
+          <li>
+            Add new Sevntu checks and create UT for missing checks. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3628">#3628</a>
+          </li>
+          <li>
+            repo files should not have execute permissions. Author: MaksimP <a href="https://github.com/checkstyle/checkstyle/issues/3600">#3600</a>
+          </li>
+          <li>
+            use shippable CI in testing. Author: Oleg Efremenkov <a href="https://github.com/checkstyle/checkstyle/issues/3316">#3316</a>
+          </li>
+          <li>
+            100% UT coverage for ParseTreeTablePModel.java. Author: Saideep, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3606">#3606</a>
+          </li>
+          <li>
+            Set Load external DTD feature to be enabled. Author: Aurimas Liutikas <a href="https://github.com/checkstyle/checkstyle/issues/3605">#3605</a>
+          </li>
+          <li>
+            Modules and XDocs: change setter methods to recieve similar types with field type for easier xdoc validation (more 2). Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3575">#3575</a>
+          </li>
+          <li>
+            ImportControl: Deprecate &#39;url&#39; property in favor of the &#39;file&#39; property. Author: Jochen Van de Velde <a href="https://github.com/checkstyle/checkstyle/issues/3584">#3584</a>
+          </li>
+          <li>
+            Unexpected loss of coverage for PropertyCacheFile.java. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3594">#3594</a>
+          </li>
+          <li>
+            Update ISSUE_TEMPLATE.md. Author: Roman Ivanov
+          </li>
+          <li>
+            refactoring to ImportControlCheck . Author: kazachka <a href="https://github.com/checkstyle/checkstyle/issues/3498">#3498</a>
+          </li>
+          <li>
+            ThreadLocal usage in single threaded checkstyle. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2992">#2992</a>
+          </li>
+          <li>
+            Detect final methods in Enumeration for RedundantModifier. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2068">#2068</a>
+          </li>
+        </ul>
+    </section>
 
     <section name="Release 7.3">
       <p>Breaking backward compatibility:</p>
@@ -300,13 +1561,13 @@
             CommentsIndentation : Check incorrect work with subsequent comments. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3166">#3166</a>
           </li>
           <li>
-            CommentsIndentation : allow upper comments for following block at multi-block structures. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3220">#3220</a>
+            CommentsIndentation : allow upper comments for following block at multi-block structures. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3220">#3220</a>
           </li>
           <li>
-            CommentsIndentation : false-positive in empty array declarations. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3127">#3127</a>
+            CommentsIndentation : false-positive in empty array declarations. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3127">#3127</a>
           </li>
           <li>
-            CommentsIndentation: false-positive when a singleline comment follows a block comment. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3126">#3126</a>
+            CommentsIndentation: false-positive when a singleline comment follows a block comment. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3126">#3126</a>
           </li>
           <li>
             RightCurly rule should properly enforce same rule for LITERAL_DO. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/3090">#3090</a>
@@ -444,7 +1705,7 @@
             Add the ability to validate language codes by TranslationCheck. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2969">#2969</a>
           </li>
           <li>
-            EmptyLineSeparator to check empty lines inside methods. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2944">#2944</a>
+            EmptyLineSeparator to check empty lines inside methods. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2944">#2944</a>
           </li>
         </ul>
       <p>Bug fixes:</p>
@@ -456,7 +1717,7 @@
             Serious performance problem in All Javadoc Check that are based on ANTLR parser. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/1064">#1064</a>
           </li>
           <li>
-            CommentsIndentation Check - False Positive at End-of-Method. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2998">#2998</a>
+            CommentsIndentation Check - False Positive at End-of-Method. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2998">#2998</a>
           </li>
           <li>
             Indentation: fix line wrap hanlding. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2950">#2950</a>
@@ -471,19 +1732,19 @@
             Execution of checkstyle audit failed caused by inherited javadoc tag. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3065">#3065</a>
           </li>
           <li>
-            AvoidEscapedUnicodeCharacters: Tail comment check failed if there&#39;s tabs before tail comment.. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3005">#3005</a>
+            AvoidEscapedUnicodeCharacters: Tail comment check failed if there&#39;s tabs before tail comment.. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3005">#3005</a>
           </li>
           <li>
             FinalLocalVariable: false positive when variable is assigned multiple times. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/3006">#3006</a>
           </li>
           <li>
-            Support for LAMDA token in WhitespaceAround check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2924">#2924</a>
+            Support for LAMDA token in WhitespaceAround check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2924">#2924</a>
           </li>
         </ul>
       <p>Notes:</p>
         <ul>
           <li>
-            maven-site-plugin:3.5 has problem to build our website. Author: Vladislav Lisetskiy, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2966">#2966</a>
+            maven-site-plugin:3.5 has problem to build our website. Author: Vladislav Lisetskii, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2966">#2966</a>
           </li>
           <li>
             RegexpOnFilename example from documentation does not work on checkstyle source. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/3085">#3085</a>
@@ -519,7 +1780,7 @@
             SSLHandshakeException exception during linkcheck-maven-plugin . Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3080">#3080</a>
           </li>
           <li>
-            Speed up google_check validation test. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3070">#3070</a>
+            Speed up google_check validation test. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3070">#3070</a>
           </li>
           <li>
             Strive for 100% line coverage for java grammar. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2973">#2973</a>
@@ -558,7 +1819,7 @@
             Ignored file extensions will output unterminated &lt;file&gt; tags in XML. Author: idarmans <a href="https://github.com/checkstyle/checkstyle/issues/3022">#3022</a>
           </li>
           <li>
-            NPE when running CS with cache with Maven plugin using NewlineAtEndOfFile. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2218">#2218</a>
+            NPE when running CS with cache with Maven plugin using NewlineAtEndOfFile. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2218">#2218</a>
           </li>
           <li>
             Exception when using method reference in lamba &quot;Class&lt;?&gt;[]::new&quot;. Author: Ilja Dubinin <a href="https://github.com/checkstyle/checkstyle/issues/2729">#2729</a>
@@ -579,19 +1840,19 @@
             java8: Create compilable test inputs with all possible cases for method references. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2968">#2968</a>
           </li>
           <li>
-            upgrade equalsverifier to version 2.0. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3035">#3035</a>
+            upgrade equalsverifier to version 2.0. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3035">#3035</a>
           </li>
           <li>
             remove dependency to commons-lang3 library. Author: Rasmus Kaj <a href="https://github.com/checkstyle/checkstyle/issues/2428">#2428</a>
           </li>
           <li>
-            reenable two sevntu checks. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/3042">#3042</a>
+            reenable two sevntu checks. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/3042">#3042</a>
           </li>
           <li>
             Use Collections.addAll() instead of adding elements individually. Author: Baratali Izmailov <a href="https://github.com/checkstyle/checkstyle/issues/625">#625</a>
           </li>
           <li>
-            Make coverage 100% for all classes at package com.puppycrawl.tools.checkstyle.ant. Author: Vladislav Lisetskiy, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/1487">#1487</a>
+            Make coverage 100% for all classes at package com.puppycrawl.tools.checkstyle.ant. Author: Vladislav Lisetskii, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/1487">#1487</a>
           </li>
           <li>
             Localed UTs are failing at CheckstyleAntTaskTest.testXmlOutput. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/3023">#3023</a>
@@ -645,7 +1906,7 @@
             copy Check class to AbstractCheck class to let deprecate Check class. Author: rnveach, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2551">#2551</a>
           </li>
           <li>
-            Print parse tree from CLI to terminal. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2638">#2638</a>
+            Print parse tree from CLI to terminal. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2638">#2638</a>
           </li>
         </ul>
       <p>Bug fixes:</p>
@@ -660,7 +1921,7 @@
             Indentation check reports some incorrect indentation levels on errors. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2941">#2941</a>
           </li>
           <li>
-            6.15 complains about missing @return tag in a overridden method. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2869">#2869</a>
+            6.15 complains about missing @return tag in a overridden method. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2869">#2869</a>
           </li>
           <li>
             Nesting Checks in each other in config does not produce any error. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2773">#2773</a>
@@ -687,7 +1948,7 @@
             Indentation properties not applied properly to lambdas. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/281">#281</a>
           </li>
           <li>
-            VisibilityModifier.allowPublicImmutableFields should allow public immutable fields in enums. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2887">#2887</a>
+            VisibilityModifier.allowPublicImmutableFields should allow public immutable fields in enums. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2887">#2887</a>
           </li>
           <li>
             FinalClass is over aggressive when extending happen inside class. Author: liscju <a href="https://github.com/checkstyle/checkstyle/issues/2822">#2822</a>
@@ -729,10 +1990,10 @@
             doc: example to checkstyle&#39;s Ant configuration was added to anttask.html. Author: Roman Ivanov
           </li>
           <li>
-            Travis: add xwiki project to regeression testing. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2938">#2938</a>
+            Travis: add xwiki project to regeression testing. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2938">#2938</a>
           </li>
           <li>
-            PMD: resolve problems from DefaultPackage rule. Author: Vladislav Lisetskiy, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/957">#957</a>
+            PMD: resolve problems from DefaultPackage rule. Author: Vladislav Lisetskii, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/957">#957</a>
           </li>
           <li>
             doc: Improve javadoc of parameters of AnnotationLocationCheck.. Author: liscju
@@ -744,10 +2005,10 @@
             Create web-page with instructions: how to create Javadoc Check. Author: Baratali Izmailov <a href="https://github.com/checkstyle/checkstyle/issues/410">#410</a>
           </li>
           <li>
-            PMD ExceptionAsFlowControl: Do not use exceptions as flow control to create objects in PackageObjectFactory. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1159">#1159</a>
+            PMD ExceptionAsFlowControl: Do not use exceptions as flow control to create objects in PackageObjectFactory. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1159">#1159</a>
           </li>
           <li>
-            ant with failOnViolation=&quot;false&quot; will FAIL. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2185">#2185</a>
+            ant with failOnViolation=&quot;false&quot; will FAIL. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2185">#2185</a>
           </li>
           <li>
             Checkstyle cannot be built using JDK9 as tools.jar has been dropped . Author: Peter Wong <a href="https://github.com/checkstyle/checkstyle/issues/2905">#2905</a>
@@ -759,13 +2020,13 @@
             doc: NPath documentation is extended. Author: Roman Ivanov
           </li>
           <li>
-            Refactor gui package. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2609">#2609</a>
+            Refactor gui package. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2609">#2609</a>
           </li>
           <li>
             spelling: Correct spelling for fast-forward-merge.sh. Author: Thomas Paul Mann
           </li>
           <li>
-            UTs should be launched in default locale. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2783">#2783</a>
+            UTs should be launched in default locale. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2783">#2783</a>
           </li>
           <li>
             Disallow usage of java.util.Stack and java.util.Vector in code. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2859">#2859</a>
@@ -816,7 +2077,7 @@
             Gui should have a splitter bettween tree and code and prefered columns size. Author: liscju <a href="https://github.com/checkstyle/checkstyle/issues/2767">#2767</a>
           </li>
           <li>
-            RequireThis reports false-positive when an instance method is overloaded with a static one. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2539">#2539</a>
+            RequireThis reports false-positive when an instance method is overloaded with a static one. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2539">#2539</a>
           </li>
         </ul>
       <p>Notes:</p>
@@ -825,7 +2086,7 @@
             Add checkstyle messages to xdocs. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2836">#2836</a>
           </li>
           <li>
-            Setup &#39;Circle CI&#39; to run checkstyle-tester project on JDK sources. Author: Vladislav Lisetskiy, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2815">#2815</a>
+            Setup &#39;Circle CI&#39; to run checkstyle-tester project on JDK sources. Author: Vladislav Lisetskii, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2815">#2815</a>
           </li>
           <li>
             Enforce Checks of sevntu.checkstyle (released version) over Checkstyle source code. Author: Yasser Aziza <a href="https://github.com/checkstyle/checkstyle/issues/2661">#2661</a>
@@ -834,7 +2095,7 @@
             Use Codeship CI for testing. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2727">#2727</a>
           </li>
           <li>
-            Refactor gui package. Author: Vladislav Lisetskiy, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2609">#2609</a>
+            Refactor gui package. Author: Vladislav Lisetskii, Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2609">#2609</a>
           </li>
           <li>
             doc: Add sbt-checkstyle-plugin to list of active tools. Author: Andrew Johnson
@@ -897,16 +2158,16 @@
             Nesting Checks in each other in config does not produce any error. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2773">#2773</a>
           </li>
           <li>
-            RequireThis check message is not clear enough. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2239">#2239</a>
+            RequireThis check message is not clear enough. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2239">#2239</a>
           </li>
           <li>
             OneStatementPerLine: false match with try-with-resources. Author: Jon Bake <a href="https://github.com/checkstyle/checkstyle/issues/2211">#2211</a>
           </li>
           <li>
-            Performance issue in UnusedImportsCheck. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2631">#2631</a>
+            Performance issue in UnusedImportsCheck. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2631">#2631</a>
           </li>
           <li>
-            Remove unused message. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/pull/2756">#2756</a>
+            Remove unused message. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/pull/2756">#2756</a>
           </li>
           <li>
             Create directory structure needed to store cache file. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2575">#2575</a>
@@ -924,7 +2185,7 @@
             @SuppressWarnings annotation does not suppress UncommentedMain. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2646">#2646</a>
           </li>
           <li>
-            UncommentedMain does not rise violations if main method has varargs as parameters. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2647">#2647</a>
+            UncommentedMain does not rise violations if main method has varargs as parameters. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2647">#2647</a>
           </li>
           <li>
             Fix &#39;tokens&#39; property in JavadocStyle check. Author: Thomas Jensen <a href="https://github.com/checkstyle/checkstyle/pull/2644">#2644</a>
@@ -948,7 +2209,7 @@
             Make UT &#39;testNonAccessibleFile&#39; locale independent . Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/pull/2749">#2749</a>
           </li>
           <li>
-            Refactor gui package. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2609">#2609</a>
+            Refactor gui package. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2609">#2609</a>
           </li>
           <li>
             Make DetectorOptions as final and immutable. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2523">#2523</a>
@@ -972,7 +2233,7 @@
             doc: Update comment in google_checks.xml. Author: Michal Kordas
           </li>
           <li>
-            Reorganize token sets in UncommentedMain. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/pull/2671">#2671</a>
+            Reorganize token sets in UncommentedMain. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/pull/2671">#2671</a>
           </li>
           <li>
             refactor internal tests. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2625">#2625</a>
@@ -981,7 +2242,7 @@
             Update configuration for XXXXName Checks at checkstyle_checks.xml. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2604">#2604</a>
           </li>
           <li>
-            Make validation of expected warnings in integration tests more strict. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2658">#2658</a>
+            Make validation of expected warnings in integration tests more strict. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2658">#2658</a>
           </li>
           <li>
             spelling: fix typo in word &#39;Existing&#39; in google_style.xml. Author: liscju
@@ -1011,19 +2272,19 @@
       <p>Bug fixes:</p>
       <ul>
         <li>
-          False negative in RequireThis check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2240">#2240</a>
+          False negative in RequireThis check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2240">#2240</a>
         </li>
         <li>
           Checkstyle throws NumberFormatException on Japanese locale when sizes and metrics Checks are used. Author: Takahashi Eikou <a href="https://github.com/checkstyle/checkstyle/issues/2601">#2601</a>
         </li>
         <li>
-          EmptyLineSeparator check does not validate newlines before class and after last method. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2067">#2067</a>
+          EmptyLineSeparator check does not validate newlines before class and after last method. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2067">#2067</a>
         </li>
         <li>
-          FallThroughCheck handles finally incorrectly. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1438">#1438</a>
+          FallThroughCheck handles finally incorrectly. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1438">#1438</a>
         </li>
         <li>
-          EqualsAvoidNull check should сheck String concatenations. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1930">#1930</a>
+          EqualsAvoidNull check should сheck String concatenations. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1930">#1930</a>
         </li>
       </ul>
 
@@ -1057,7 +2318,7 @@
           Update JGit to 4.1.1.201511131810-r. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/pull/2607">#2607</a>
         </li>
         <li>
-          Make methods private in RequireThisCheck. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/pull/2605">#2605</a>
+          Make methods private in RequireThisCheck. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/pull/2605">#2605</a>
         </li>
         <li>
           Tests for validating commit message should not allow period at the end of commit message. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2590">#2590</a>
@@ -1105,7 +2366,7 @@
           spelling: fix strange japanese.. Author: Nobuyuki-Inaba
         </li>
         <li>
-          Improve documentation for CovariantEquals check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1031">#1031</a>
+          Improve documentation for CovariantEquals check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1031">#1031</a>
         </li>
       </ul>
 
@@ -1134,7 +2395,7 @@
           NeedBraces: allow no body loops. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2436">#2436</a>
         </li>
         <li>
-          Make 'processJavadoc' property 'true' by default. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1627">#1627</a>
+          Make 'processJavadoc' property 'true' by default. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1627">#1627</a>
         </li>
         <li>
           spelling: fix strange japanese. Author: Nobuyuki-Inaba <a href="https://github.com/checkstyle/checkstyle/pull/2524">#2524</a>
@@ -1168,7 +2429,7 @@
           reorganized checkstyle_checks.xml. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2526">#2526</a>
         </li>
         <li>
-          Describe token sets in 'writing checks' section in xdoc. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2346">#2346</a>
+          Describe token sets in 'writing checks' section in xdoc. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2346">#2346</a>
         </li>
         <li>
           Update System Rules to 1.13.0. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/pull/2513">#2513</a>
@@ -1186,10 +2447,10 @@
           Fix NoWhitespaceAfterCheck. Author: attatrol <a href="https://github.com/checkstyle/checkstyle/issues/1013">#1013</a>
         </li>
         <li>
-          Fix NPE in EqualsAvoidNull check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2474">#2474</a>
+          Fix NPE in EqualsAvoidNull check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2474">#2474</a>
         </li>
         <li>
-          Fix FinalLocalVariable false-negative. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1551">#1551</a>
+          Fix FinalLocalVariable false-negative. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1551">#1551</a>
         </li>
         <li>
           Exclude lines with package in LineLength check. Author: rnveach <a href="https://github.com/checkstyle/checkstyle/issues/2482">#2482</a>
@@ -1399,7 +2660,7 @@
           Coverage has been increased to 100% in 'checks' package. Author: Ilja Dubinin <a href="https://github.com/checkstyle/checkstyle/issues/1290">#1290</a>
         </li>
         <li>
-          Resolve Doxia Site Renderer warnings. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/905">#905</a>
+          Resolve Doxia Site Renderer warnings. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/905">#905</a>
         </li>
         <li>
           Update plexus-compiler-javac-errorprone to 2.6. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/pull/2247">#2247</a>
@@ -1464,10 +2725,10 @@
           CustomImportOrderCheck rule priorities. Author: Aleksandr Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/1273">#1273</a>
         </li>
         <li>
-          Fix false negative in AtclauseOrder check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2095">#2095</a>
+          Fix false negative in AtclauseOrder check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2095">#2095</a>
         </li>
         <li>
-          Fix IllegalStateException in JavadocTypeCheck. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2112">#2112</a>
+          Fix IllegalStateException in JavadocTypeCheck. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2112">#2112</a>
         </li>
         <li>
           Allow COMMA again in NoWhiteSpaceBefore. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2089">#2089</a>
@@ -1485,16 +2746,16 @@
           Fixed redundant modifier false positive for abstract classes in interfaces. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1833">#1833</a>
         </li>
         <li>
-          Ignore classes nested in interaces or annotations in Final Class Check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2064">#2064</a>
+          Ignore classes nested in interaces or annotations in Final Class Check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2064">#2064</a>
         </li>
         <li>
-          Detect nested enums marked as static in RedundantModifier check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1530">#1530</a>
+          Detect nested enums marked as static in RedundantModifier check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1530">#1530</a>
         </li>
         <li>
           Fixed NPE in MutableExceptionCheck.isExtendedClassNamedAsException. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1903">#1903</a>
         </li>
         <li>
-          Change message in SummaryJavadocCheck. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2062">#2062</a>
+          Change message in SummaryJavadocCheck. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2062">#2062</a>
         </li>
       </ul>
 
@@ -1504,7 +2765,7 @@
           Update HTML documentation to describe all options for all checks. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2169">#2169</a>
         </li>
         <li>
-          Make link for each row of Google style coverage table. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1005">#1005</a>
+          Make link for each row of Google style coverage table. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1005">#1005</a>
         </li>
         <li>
           Add docs about while idiom to InnerAssignment check. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/2230">#2230</a>
@@ -1531,7 +2792,7 @@
           POM still references nexus.codehaus.org repo. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/2200">#2200</a>
         </li>
         <li>
-          Make coverage 100% for TokenTypesDoclet. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2126">#2126</a>
+          Make coverage 100% for TokenTypesDoclet. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2126">#2126</a>
         </li>
         <li>
           Make coverage 100% for all classes at package com.puppycrawl.tools.checkstyle.checks. Author: Ilja Dubinin <a href="https://github.com/checkstyle/checkstyle/issues/1290">#1290</a>
@@ -1540,10 +2801,10 @@
           Use StandardCharsets and get rid of UnsupportedEncodingException. Author: Michael Osipov <a href="https://github.com/checkstyle/checkstyle/pull/2034">#2034</a>
         </li>
         <li>
-          Remove errors from Maven output in TokenTypesDocletTest. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2195">#2195</a>
+          Remove errors from Maven output in TokenTypesDocletTest. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2195">#2195</a>
         </li>
         <li>
-          Anchor naming checks in google_style.xml. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2108">#2108</a>
+          Anchor naming checks in google_style.xml. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2108">#2108</a>
         </li>
         <li>
           AbstractHeaderCheck coverage has been increased to 100%. Author: Ilja Dubinin <a href="https://github.com/checkstyle/checkstyle/issues/1292">#1292</a>
@@ -1552,7 +2813,7 @@
           Sonarqube found problems in Checkstyle. Author: Ilja Dubinin <a href="https://github.com/checkstyle/checkstyle/issues/46">#46</a>
         </li>
         <li>
-          CopyPasted ITs. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2074">#2074</a>
+          CopyPasted ITs. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2074">#2074</a>
         </li>
         <li>
           Update Maven Wagon to 2.10. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/pull/2183">#2183</a>
@@ -1561,7 +2822,7 @@
           Update Maven Project Info Reports Plugin to 2.8.1. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/pull/2182">#2182</a>
         </li>
         <li>
-          Split all modules to be separate at config_naming.html. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2108">#2108</a>
+          Split all modules to be separate at config_naming.html. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2108">#2108</a>
         </li>
         <li>
           Remove already fixed exclusion from PMD configuration. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/961">#961</a>
@@ -1606,7 +2867,7 @@
           Added tests for validating commit message. Author: liscju <a href="https://github.com/checkstyle/checkstyle/issues/937">#937</a>
         </li>
         <li>
-          Fix StringIndexOutOfBoundsException. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2094">#2094</a>
+          Fix StringIndexOutOfBoundsException. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2094">#2094</a>
         </li>
         <li>
           Activated TranslationCheck in checkstyle_checks.xml. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/2092">#2092</a>
@@ -1618,10 +2879,10 @@
           Add Codacy badge to main page. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/2054">#2054</a>
         </li>
         <li>
-          Update all Checks html docs with link to hosted configurations. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1214">#1214</a>
+          Update all Checks html docs with link to hosted configurations. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1214">#1214</a>
         </li>
         <li>
-          Create separate web page for old release notes. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/2063">#2063</a>
+          Create separate web page for old release notes. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/2063">#2063</a>
         </li>
         <li>
           Extended javadoc/xdoc for RightCurlyCheck. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1900">#1900</a>
@@ -1686,7 +2947,7 @@
           Changed SAME_PACKAGE rule for CustomImportOrderCheck. Author: Aleksandr Ivanov  <a href="https://github.com/checkstyle/checkstyle/issues/1262">#1262</a>
         </li>
         <li>
-          reimplement EqualsAvoidNullCheck. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1377">#1377</a>
+          reimplement EqualsAvoidNullCheck. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1377">#1377</a>
         </li>
         <li>
           enforce all checks to override getRequiredTokens, getAcceptableTokens methods. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/655">#655</a>
@@ -1765,7 +3026,7 @@
           Update EqualsVerifier to 1.7.4. Author: Roman Ivanov <a href="https://github.com/checkstyle/checkstyle/pull/1879">#1879</a>
         </li>
         <li>
-          replace deprecated method in HiddenCheckField. Author: Vladislav Lisetskiy
+          replace deprecated method in HiddenCheckField. Author: Vladislav Lisetskii
         </li>
         <li>
           Created JaCoCo profile of pom.xml. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1173">#1173</a>
@@ -1851,13 +3112,13 @@
           ImportOrderCheck. Fix separation for static imports. Author: Aleksandr Ivanov <a href="https://github.com/checkstyle/checkstyle/issues/1398">#1398</a>
         </li>
         <li>
-          Fix for SuperClone and SuperFinalize checks reporting violations on native methods. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1367">#1367</a>
+          Fix for SuperClone and SuperFinalize checks reporting violations on native methods. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1367">#1367</a>
         </li>
         <li>
           Fix FallThroughCheck fails on if with no else. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1395">#1395</a>
         </li>
         <li>
-          fix JavadocParagraph allows new line before the next paragraph. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1332">#1332</a>
+          fix JavadocParagraph allows new line before the next paragraph. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1332">#1332</a>
         </li>
         <li>
           Fix RegexpHeader causing exception with default config. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1129">#1129</a>
@@ -1866,10 +3127,10 @@
           Fix OneStatementPerLine on multiple field initialization bug. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1237">#1237</a>
         </li>
         <li>
-          extend target list fo SuppressWarningsHolder. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1158">#1158</a>
+          extend target list fo SuppressWarningsHolder. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1158">#1158</a>
         </li>
         <li>
-          provide human message for SuppressWarningsHolder. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1158">#1158</a>
+          provide human message for SuppressWarningsHolder. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1158">#1158</a>
         </li>
         <li>
           Raising exception for CustomImportOrder.SAME_PACKAGE. Author: Aleksandr Ivanov <a href="https://github.com/checkstyle/checkstyle/pull/1282">#1282</a>
@@ -1999,19 +3260,19 @@
           Switch options reoganized for easier reading. Author: Aleksandr Ivanov <a href="https://github.com/checkstyle/checkstyle/pull/1376">#1376</a>
         </li>
         <li>
-          add example for ConstantName in xdoc. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1106">#1106</a>
+          add example for ConstantName in xdoc. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1106">#1106</a>
         </li>
         <li>
           commented code was removed from CheckerTest. Author: Roman Ivanov
         </li>
         <li>
-          fix eclipse package declaration error in InputPackageDeclaration. Author: Vladislav Lisetskiy
+          fix eclipse package declaration error in InputPackageDeclaration. Author: Vladislav Lisetskii
         </li>
         <li>
           Add Gradle to list of related tools Correct SonarQube name and links in same list. Author: Thomas Jensen
         </li>
         <li>
-          fix structure of site.xml. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1341">#1341</a>
+          fix structure of site.xml. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1341">#1341</a>
         </li>
         <li>
           Move tests which cause compilation problem in Eclipse 4.2.2 to non-compilable folder. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1351">#1351</a>
@@ -2026,13 +3287,13 @@
           surefire and failsafe plugins are moved above checkstyle validation to run before long checkstyle execution. Author: Roman Ivanov
         </li>
         <li>
-          add IT to validate google_checks config. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1275">#1275</a>
+          add IT to validate google_checks config. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1275">#1275</a>
         </li>
         <li>
-          rename fields in ConfigurationBuilder and BaseCheckTestSupport. Author: Vladislav Lisetskiy
+          rename fields in ConfigurationBuilder and BaseCheckTestSupport. Author: Vladislav Lisetskii
         </li>
         <li>
-          update build procedure to validate all XML files against their schemas. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1275">#1275</a>
+          update build procedure to validate all XML files against their schemas. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1275">#1275</a>
         </li>
         <li>
           Fix compilation error for Windows environment. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/1342">#1342</a>
@@ -2065,7 +3326,7 @@
       <p>Bug fixes:</p>
       <ul>
         <li>
-           Incorrect xml structure at google_checks.xml. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1275">#1275</a>
+           Incorrect xml structure at google_checks.xml. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1275">#1275</a>
         </li>
       </ul>
     </section>
@@ -2098,7 +3359,7 @@
           Detect only label as illegal token in <a href="http://checkstyle.sourceforge.net/config_coding.html#IllegalToken">IllegalToken</a> check, default token set is changed to TokenTypes.LABELED_STAT. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/1162">#1162</a>
         </li>
         <li>
-          Add possibility to configure targets for <a href="http://checkstyle.sourceforge.net/config_whitespace.html#ParenPad">ParenPad</a> check, LPAREN and RPAREN were removed from acceptable tokens. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1189">#1189</a>
+          Add possibility to configure targets for <a href="http://checkstyle.sourceforge.net/config_whitespace.html#ParenPad">ParenPad</a> check, LPAREN and RPAREN were removed from acceptable tokens. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1189">#1189</a>
         </li>
         <li>
           Set default value of max property to 4 (from 1) for <a href="http://checkstyle.sourceforge.net/config_design.html#ThrowsCount">ThrowsCountCheck</a> and update javadoc/xdoc. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1143">#1143</a>
@@ -2120,17 +3381,17 @@
           New option for <a href="http://checkstyle.sourceforge.net/config_coding.html#ModifiedControlVariable">ModifiedControlVariableCheck</a>: skipEnhancedForLoopVariable. Author: Bhavik Patel <a href="https://github.com/checkstyle/checkstyle/issues/1015">#1015</a>
         </li>
         <li>
-          New options for <a href="http://checkstyle.sourceforge.net/config_javadoc.html#SingleLineJavadoc">SingleLineJavadoc</a>: ignoredTags, ignoreInlineTags. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1063">#1063</a>
+          New options for <a href="http://checkstyle.sourceforge.net/config_javadoc.html#SingleLineJavadoc">SingleLineJavadoc</a>: ignoredTags, ignoreInlineTags. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1063">#1063</a>
         </li>
       </ul>
 
       <p>Bug fixes:</p>
       <ul>
         <li>
-          correction of parsing of attributes in <a href="http://checkstyle.sourceforge.net/config_javadoc.html#AtclauseOrder">AtclauseOrderCheck</a>. Author: Vladislav Lisetskiy  <a href="https://github.com/checkstyle/checkstyle/issues/1152">#1152</a>
+          correction of parsing of attributes in <a href="http://checkstyle.sourceforge.net/config_javadoc.html#AtclauseOrder">AtclauseOrderCheck</a>. Author: Vladislav Lisetskii  <a href="https://github.com/checkstyle/checkstyle/issues/1152">#1152</a>
         </li>
         <li>
-          fix for <a href="http://checkstyle.sourceforge.net/config_javadoc.html#JavadocMethod">JavadocMethodCheck</a>: catch NoClassDefFoundError in ClassResolver. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1192">#1192</a>
+          fix for <a href="http://checkstyle.sourceforge.net/config_javadoc.html#JavadocMethod">JavadocMethodCheck</a>: catch NoClassDefFoundError in ClassResolver. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1192">#1192</a>
         </li>
         <li>
           Replace hardcoded message in <a href="http://checkstyle.sourceforge.net/config_whitespace.html#NoWhitespaceAfter">WhitespaceAfterCheck</a> with new message (i18n). Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/967">#967</a>
@@ -2176,13 +3437,13 @@
            100% test coverage for com.puppycrawl.tools.checkstyle.checks.sizes. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1024">#1024</a>
         </li>
         <li>
-          Fix empty html pages for extending Checkstyle and style configurations. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1231">#1231</a>
+          Fix empty html pages for extending Checkstyle and style configurations. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1231">#1231</a>
         </li>
         <li>
-          move non-compilable input to resources-noncompilable. Author: Vladislav Lisetskiy
+          move non-compilable input to resources-noncompilable. Author: Vladislav Lisetskii
         </li>
         <li>
-          Minor update in <a href="http://checkstyle.sourceforge.net/config_coding.html#FallThrough">FallThroughCheck</a> xdoc and javadoc. Author: Vladislav Lisetskiy
+          Minor update in <a href="http://checkstyle.sourceforge.net/config_coding.html#FallThrough">FallThroughCheck</a> xdoc and javadoc. Author: Vladislav Lisetskii
         </li>
         <li>
           PMD violations: UncommentedEmptyMethod, EmptyMethodInAbstractClassShouldBeAbstract, AbstractNaming. Author: Bhavik Patel <a href="https://github.com/checkstyle/checkstyle/issues/995">#995</a>, <a href="https://github.com/checkstyle/checkstyle/issues/997">#997</a>, <a href="https://github.com/checkstyle/checkstyle/issues/983">#983</a>
@@ -2288,7 +3549,7 @@
       <p>New:</p>
       <ul>
         <li>
-          New "ignorePrivateMethods" property for <a href="http://checkstyle.sourceforge.net/config_design.html#ThrowsCount">ThrowsCount</a> check to skip private methods. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1136">#1136</a>
+          New "ignorePrivateMethods" property for <a href="http://checkstyle.sourceforge.net/config_design.html#ThrowsCount">ThrowsCount</a> check to skip private methods. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1136">#1136</a>
         </li>
         <li>
           New "crlf" option for lineSeparator property in <a href="http://checkstyle.sourceforge.net/config_misc.html#NewlineAtEndOfFile">NewlineAtEndOfFile</a> check. Author: Martin Steiger <a href="https://github.com/checkstyle/checkstyle/pull/1045">#1045</a>
@@ -2304,7 +3565,7 @@
           Fix no possibility to set English language explicitly in config. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/152">#152</a>
         </li>
         <li>
-          Do not verify overriding methods in <a href="http://checkstyle.sourceforge.net/config_design.html#ThrowsCount">ThrowsCount</a> check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1085">#1085</a>
+          Do not verify overriding methods in <a href="http://checkstyle.sourceforge.net/config_design.html#ThrowsCount">ThrowsCount</a> check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1085">#1085</a>
         </li>
         <li>
           Fix <a href="http://checkstyle.sourceforge.net/config_misc.html#Regexp">Regexp</a> check causing exception on file with newline on top. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/1129">#1129</a>
@@ -2360,19 +3621,19 @@
           Make coverage 100% for all classes at package com.puppycrawl.tools.checkstyle.checks.sizes. Author: Andrei Selkin <a href="https://github.com/checkstyle/checkstyle/issues/1024">#1024</a>
         </li>
         <li>
-          100% test coverage for com.puppycrawl.tools.checkstyle.checks.design. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1009">#1009</a>
+          100% test coverage for com.puppycrawl.tools.checkstyle.checks.design. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1009">#1009</a>
         </li>
         <li>
-          removing dead code and refactoring in <a href="http://checkstyle.sourceforge.net/config_design.html#VisibilityModifier">VisibilityModifier</a> check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1107">#1107</a>
+          removing dead code and refactoring in <a href="http://checkstyle.sourceforge.net/config_design.html#VisibilityModifier">VisibilityModifier</a> check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1107">#1107</a>
         </li>
         <li>
           Replace deprecated PosixParser with DefaultParser. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/issues/1099">#1099</a>
         </li>
         <li>
-          remove dead code from <a href="http://checkstyle.sourceforge.net/config_design.html#MutableException">MutableException</a> check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1103">#1103</a>
+          remove dead code from <a href="http://checkstyle.sourceforge.net/config_design.html#MutableException">MutableException</a> check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1103">#1103</a>
         </li>
         <li>
-          remove dead code from <a href="http://checkstyle.sourceforge.net/config_design.html#FinalClass">FinalClass</a> check. Author: Vladislav Lisetskiy <a href="https://github.com/checkstyle/checkstyle/issues/1100">#1100</a>
+          remove dead code from <a href="http://checkstyle.sourceforge.net/config_design.html#FinalClass">FinalClass</a> check. Author: Vladislav Lisetskii <a href="https://github.com/checkstyle/checkstyle/issues/1100">#1100</a>
         </li>
         <li>
           Make tests of Main class platform independent. Author: Michal Kordas <a href="https://github.com/checkstyle/checkstyle/pull/1086">#1086</a>

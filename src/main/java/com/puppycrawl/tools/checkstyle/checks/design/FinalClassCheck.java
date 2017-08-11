@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -33,7 +33,7 @@ import com.puppycrawl.tools.checkstyle.utils.ScopeUtils;
  * <p>
  * Checks that class which has only private ctors
  * is declared as final. Doesn't check for classes nested in interfaces
- * or annotations, as they are always <code>final</code> there.
+ * or annotations, as they are always {@code final} there.
  * </p>
  * <p>
  * An example of how to configure the check is:
@@ -204,7 +204,7 @@ public class FinalClassCheck
      * outer class.
      * @param packageName package name, empty string on default package
      * @param outerClassQualifiedName qualified name(package + class) of outer class,
-     *                           null if doesnt exist
+     *                           null if doesn't exist
      * @param className class name
      * @return qualified class name(package + class name)
      */
@@ -242,7 +242,7 @@ public class FinalClassCheck
 
     /**
      * Checks if given super class name in extend clause match super class qualified name.
-     * @param superClassQualifiedName super class quaflieid name(with package)
+     * @param superClassQualifiedName super class qualified name (with package)
      * @param superClassInExtendClause name in extend clause
      * @return true if given super class name in extend clause match super class qualified name,
      *         false otherwise

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -46,6 +46,7 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
  *  {@link TokenTypes#ANNOTATION_FIELD_DEF ANNOTATION_FIELD_DEF},
  *  {@link TokenTypes#CTOR_DEF CTOR_DEF},
  *  {@link TokenTypes#CTOR_CALL CTOR_CALL},
+ *  {@link TokenTypes#DOT DOT},
  *  {@link TokenTypes#ENUM_CONSTANT_DEF ENUM_CONSTANT_DEF},
  *  {@link TokenTypes#EXPR EXPR},
  *  {@link TokenTypes#LITERAL_CATCH LITERAL_CATCH},
@@ -61,6 +62,7 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
  *  {@link TokenTypes#RESOURCE_SPECIFICATION RESOURCE_SPECIFICATION},
  *  {@link TokenTypes#SUPER_CTOR_CALL SUPER_CTOR_CALL},
  *  {@link TokenTypes#QUESTION QUESTION},
+ *  {@link TokenTypes#LAMBDA LAMBDA},
  * </p>
  * <p>
  * An example of how to configure the check is:
@@ -120,6 +122,7 @@ public class ParenPadCheck extends AbstractParenPadCheck {
                 processRight(ast.findFirstToken(TokenTypes.RPAREN));
                 processExpression(ast);
                 break;
+            case TokenTypes.DOT:
             case TokenTypes.EXPR:
             case TokenTypes.QUESTION:
                 processExpression(ast);
@@ -131,7 +134,8 @@ public class ParenPadCheck extends AbstractParenPadCheck {
             case TokenTypes.ENUM_CONSTANT_DEF:
             case TokenTypes.LITERAL_NEW:
             case TokenTypes.LITERAL_SYNCHRONIZED:
-                visitNewEnumConstDefAnnotationSync(ast);
+            case TokenTypes.LAMBDA:
+                visitTokenWithOptionalParentheses(ast);
                 break;
             default:
                 processLeft(ast.findFirstToken(TokenTypes.LPAREN));
@@ -140,11 +144,13 @@ public class ParenPadCheck extends AbstractParenPadCheck {
     }
 
     /**
-     * Checks parens in {@link TokenTypes#ENUM_CONSTANT_DEF}, {@link TokenTypes#ANNOTATION}
-     * {@link TokenTypes#LITERAL_SYNCHRONIZED} and {@link TokenTypes#LITERAL_NEW}.
+     * Checks parens in token which may not contain parens, e.g.
+     * {@link TokenTypes#ENUM_CONSTANT_DEF}, {@link TokenTypes#ANNOTATION}
+     * {@link TokenTypes#LITERAL_SYNCHRONIZED}, {@link TokenTypes#LITERAL_NEW} and
+     * {@link TokenTypes#LAMBDA}.
      * @param ast the token to check.
      */
-    private void visitNewEnumConstDefAnnotationSync(DetailAST ast) {
+    private void visitTokenWithOptionalParentheses(DetailAST ast) {
         final DetailAST parenAst = ast.findFirstToken(TokenTypes.LPAREN);
         if (parenAst != null) {
             processLeft(parenAst);
@@ -207,6 +213,7 @@ public class ParenPadCheck extends AbstractParenPadCheck {
     }
 
     /**
+     * Returns array of acceptable tokens.
      * @return acceptableTokens.
      */
     private static int[] makeAcceptableTokens() {
@@ -214,6 +221,7 @@ public class ParenPadCheck extends AbstractParenPadCheck {
             TokenTypes.ANNOTATION_FIELD_DEF,
             TokenTypes.CTOR_CALL,
             TokenTypes.CTOR_DEF,
+            TokenTypes.DOT,
             TokenTypes.ENUM_CONSTANT_DEF,
             TokenTypes.EXPR,
             TokenTypes.LITERAL_CATCH,
@@ -229,6 +237,7 @@ public class ParenPadCheck extends AbstractParenPadCheck {
             TokenTypes.QUESTION,
             TokenTypes.RESOURCE_SPECIFICATION,
             TokenTypes.SUPER_CTOR_CALL,
+            TokenTypes.LAMBDA,
         };
     }
 

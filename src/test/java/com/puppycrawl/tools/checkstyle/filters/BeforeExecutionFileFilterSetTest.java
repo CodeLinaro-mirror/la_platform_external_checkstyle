@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -66,5 +66,17 @@ public class BeforeExecutionFileFilterSetTest {
         final BeforeExecutionFileFilterSet filterSet = new BeforeExecutionFileFilterSet();
         filterSet.addBeforeExecutionFileFilter(new BeforeExecutionExclusionFileFilter());
         assertNotNull("size is the same", filterSet.toString());
+    }
+
+    @Test
+    public void testClear() {
+        final BeforeExecutionFileFilterSet filterSet = new BeforeExecutionFileFilterSet();
+        filterSet.addBeforeExecutionFileFilter(new BeforeExecutionExclusionFileFilter());
+
+        assertEquals(1, filterSet.getBeforeExecutionFileFilters().size());
+
+        filterSet.clear();
+
+        assertEquals(0, filterSet.getBeforeExecutionFileFilters().size());
     }
 }

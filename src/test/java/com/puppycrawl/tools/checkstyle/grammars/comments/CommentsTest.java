@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -19,20 +19,16 @@
 
 package com.puppycrawl.tools.checkstyle.grammars.comments;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.junit.Assert;
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractTreeTestSupport;
 import com.puppycrawl.tools.checkstyle.api.Comment;
 
-public class CommentsTest extends BaseCheckTestSupport {
+public class CommentsTest extends AbstractTreeTestSupport {
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("grammars" + File.separator
-                + "comments" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/grammars/comments";
     }
 
     @Test
@@ -48,6 +44,38 @@ public class CommentsTest extends BaseCheckTestSupport {
     @Test
     public void testToString() {
         final Comment comment = new Comment(new String[] {"value"}, 1, 2, 3);
-        Assert.assertEquals("Comment[2:1-2:3]", comment.toString());
+        Assert.assertEquals(
+                "Comment[text=[value], startLineNo=2, endLineNo=2, startColNo=1, endColNo=3]",
+                comment.toString());
+    }
+
+    @Test
+    public void testGetCommentMeasures() {
+        final String[] commentText = {"/**",
+            "     * Creates new instance.",
+            "     * @param text the lines that make up the comment.",
+            "     * @param firstCol number of the first column of the comment.",
+            "     * @param lastLine number of the last line of the comment.",
+            "     * @param lastCol number of the last column of the comment.",
+            "     */"};
+        final Comment comment = new Comment(commentText, 5, 49, 66);
+
+        Assert.assertEquals(43, comment.getStartLineNo());
+        Assert.assertEquals(5, comment.getStartColNo());
+        Assert.assertEquals(49, comment.getEndLineNo());
+        Assert.assertEquals(66, comment.getEndColNo());
+    }
+
+    @Test
+    public void testIntersects() {
+        final String[] commentText = {"// compute a single number for start and end",
+            "// to simplify conditional logic"};
+        final Comment comment = new Comment(commentText, 9, 89, 53);
+
+        Assert.assertTrue(comment.intersects(89, 9, 89, 41));
+        Assert.assertTrue(comment.intersects(89, 53, 90, 50));
+        Assert.assertTrue(comment.intersects(87, 7, 88, 9));
+        Assert.assertFalse(comment.intersects(90, 7, 91, 20));
+        Assert.assertFalse(comment.intersects(89, 56, 89, 80));
     }
 }

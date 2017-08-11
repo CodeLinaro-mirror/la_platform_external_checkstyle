@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -28,38 +28,38 @@ public class ClassImportRuleTest {
 
     @Test
     public void testClassImportRule() {
-        final ClassImportRule r = new ClassImportRule(true, false, "pkg.a", false);
-        assertNotNull(r);
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("asda"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("p"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkga"));
-        assertEquals(AccessResult.ALLOWED, r.verifyImport("pkg.a"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkg.a.b"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkg"));
+        final ClassImportRule rule = new ClassImportRule(true, false, "pkg.a", false);
+        assertNotNull(rule);
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("asda"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("p"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkga"));
+        assertEquals(AccessResult.ALLOWED, rule.verifyImport("pkg.a"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkg.a.b"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkg"));
     }
 
     @Test
     public void testClassImportRuleRegexpSimple() {
-        final ClassImportRule r = new ClassImportRule(true, false, "pkg.a", true);
-        assertNotNull(r);
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("asda"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("p"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkga"));
-        assertEquals(AccessResult.ALLOWED, r.verifyImport("pkg.a"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkg.a.b"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkg"));
+        final ClassImportRule rule = new ClassImportRule(true, false, "pkg.a", true);
+        assertNotNull(rule);
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("asda"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("p"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkga"));
+        assertEquals(AccessResult.ALLOWED, rule.verifyImport("pkg.a"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkg.a.b"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkg"));
     }
 
     @Test
     public void testClassImportRuleRegexp() {
-        final ClassImportRule r = new ClassImportRule(true, false, "pk[gx]\\.a", true);
-        assertNotNull(r);
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("asda"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("p"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkga"));
-        assertEquals(AccessResult.ALLOWED, r.verifyImport("pkg.a"));
-        assertEquals(AccessResult.ALLOWED, r.verifyImport("pkx.a"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkg.a.b"));
-        assertEquals(AccessResult.UNKNOWN, r.verifyImport("pkg"));
+        final ClassImportRule rule = new ClassImportRule(true, false, "pk[gx]\\.a", true);
+        assertNotNull(rule);
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("asda"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("p"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkga"));
+        assertEquals(AccessResult.ALLOWED, rule.verifyImport("pkg.a"));
+        assertEquals(AccessResult.ALLOWED, rule.verifyImport("pkx.a"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkg.a.b"));
+        assertEquals(AccessResult.UNKNOWN, rule.verifyImport("pkg"));
     }
 }

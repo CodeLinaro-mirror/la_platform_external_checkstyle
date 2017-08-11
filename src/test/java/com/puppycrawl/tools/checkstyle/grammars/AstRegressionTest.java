@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -21,10 +21,10 @@ package com.puppycrawl.tools.checkstyle.grammars;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
-import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -37,19 +37,14 @@ import antlr.NoViableAltForCharException;
 import antlr.ParserSharedInputState;
 import antlr.SemanticException;
 import antlr.TokenBuffer;
+import com.puppycrawl.tools.checkstyle.AbstractTreeTestSupport;
 import com.puppycrawl.tools.checkstyle.AstTreeStringPrinter;
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
 import com.puppycrawl.tools.checkstyle.api.FileText;
 
-public class AstRegressionTest extends BaseCheckTestSupport {
+public class AstRegressionTest extends AbstractTreeTestSupport {
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("grammars" + File.separator + filename);
-    }
-
-    @Override
-    protected String getNonCompilablePath(String filename) throws IOException {
-        return super.getNonCompilablePath("grammars" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/grammars";
     }
 
     @Test
@@ -111,7 +106,7 @@ public class AstRegressionTest extends BaseCheckTestSupport {
         final Class<?> clss = GeneratedJavaLexer.class;
         final Constructor<?> constructor = clss.getDeclaredConstructor(InputStream.class);
 
-        constructor.newInstance((InputStream) null);
+        assertNotNull(constructor.newInstance((InputStream) null));
     }
 
     @Test
@@ -120,7 +115,7 @@ public class AstRegressionTest extends BaseCheckTestSupport {
         final Constructor<?> constructor = clss
                 .getDeclaredConstructor(ParserSharedInputState.class);
 
-        constructor.newInstance((ParserSharedInputState) null);
+        assertNotNull(constructor.newInstance((ParserSharedInputState) null));
     }
 
     @Test
@@ -128,7 +123,7 @@ public class AstRegressionTest extends BaseCheckTestSupport {
         final Class<?> clss = GeneratedJavaRecognizer.class;
         final Constructor<?> constructor = clss.getDeclaredConstructor(TokenBuffer.class);
 
-        constructor.newInstance((TokenBuffer) null);
+        assertNotNull(constructor.newInstance((TokenBuffer) null));
     }
 
     @Test
@@ -150,8 +145,8 @@ public class AstRegressionTest extends BaseCheckTestSupport {
 
     @Test
     public void testNewlineCr() throws Exception {
-        verifyAst(super.getPath("/checks/InputNewlineCrAtEndOfFileAst.txt"),
-                super.getPath("/checks/InputNewlineCrAtEndOfFile.java"), true);
+        verifyAst(getPath("InputNewlineCrAtEndOfFileAst.txt"),
+                getPath("InputAstRegressionNewlineCrAtEndOfFile.java"), true);
     }
 
     @Test
@@ -214,7 +209,7 @@ public class AstRegressionTest extends BaseCheckTestSupport {
         final String expectedContents = new FileText(expectedFile, System.getProperty(
                 "file.encoding", "UTF-8")).getFullText().toString().replace("\r", "");
 
-        final FileText actualFileContents = FileText.fromLines(new File(""),
+        final FileText actualFileContents = new FileText(new File(""),
                 Arrays.asList(actualJava.split("\\n|\\r\\n?")));
         final String actualContents = AstTreeStringPrinter.printAst(actualFileContents,
                 withComments);

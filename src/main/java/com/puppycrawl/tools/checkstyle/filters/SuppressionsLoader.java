@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -86,20 +86,20 @@ public final class SuppressionsLoader
             final String checks = attributes.getValue("checks");
             final String modId = attributes.getValue("id");
             if (checks == null && modId == null) {
+                // -@cs[IllegalInstantiation] SAXException is in the overridden method signature
                 throw new SAXException("missing checks and id attribute");
             }
             final SuppressElement suppress;
             try {
                 final String files = attributes.getValue("files");
                 suppress = new SuppressElement(files);
-                if (modId != null) {
-                    suppress.setModuleId(modId);
-                }
+                suppress.setModuleId(modId);
                 if (checks != null) {
                     suppress.setChecks(checks);
                 }
             }
             catch (final PatternSyntaxException ex) {
+                // -@cs[IllegalInstantiation] SAXException is in the overridden method signature
                 throw new SAXException("invalid files or checks format", ex);
             }
             final String lines = attributes.getValue("lines");

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -48,7 +48,7 @@ public class CustomImportOrderTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void customImportTest1() throws Exception {
+    public void testCustomImport1() throws Exception {
 
         final String[] expected = {
             "4: " + getCheckMessage(clazz, MSG_LEX, "java.awt.Button.ABORT",
@@ -59,7 +59,7 @@ public class CustomImportOrderTest extends BaseCheckTestSupport {
             "13: " + getCheckMessage(clazz, MSG_LEX, "java.io.IOException", "javax.swing.JTable"),
             "14: " + getCheckMessage(clazz, MSG_LEX, "java.io.InputStream", "javax.swing.JTable"),
             "15: " + getCheckMessage(clazz, MSG_LEX, "java.io.Reader", "javax.swing.JTable"),
-            "18: " + getCheckMessage(clazz, MSG_LEX, "com.google.common.base.Ascii",
+            "17: " + getCheckMessage(clazz, MSG_LEX, "com.google.common.base.Ascii",
                 "javax.swing.JTable"),
         };
 
@@ -71,7 +71,7 @@ public class CustomImportOrderTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void customImportTest2() throws Exception {
+    public void testCustomImport2() throws Exception {
 
         final String[] expected = {
             "4: " + getCheckMessage(clazz, MSG_LEX, "java.awt.Button.ABORT",
@@ -96,22 +96,22 @@ public class CustomImportOrderTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void customImportTest3() throws Exception {
+    public void testCustomImport3() throws Exception {
 
         final String[] expected = {
             "4: " + getCheckMessage(clazz, MSG_LINE_SEPARATOR, "java.awt.Dialog"),
             "5: " + getCheckMessage(clazz, MSG_NONGROUP_EXPECTED, STATIC,
                 "javax.swing.WindowConstants.*"),
-            "8: " + getCheckMessage(clazz, MSG_LEX,
+            "7: " + getCheckMessage(clazz, MSG_LEX,
                 "com.google.checkstyle.test.chapter2filebasic.rule21filename.*", "java.awt.Dialog"),
-            "9: " + getCheckMessage(clazz, MSG_LEX, "com.google.common.reflect.*",
+            "8: " + getCheckMessage(clazz, MSG_LEX, "com.google.common.reflect.*",
                 "java.awt.Dialog"),
-            "10: " + getCheckMessage(clazz, MSG_LEX, "com.sun.xml.internal.xsom.impl.scd.Iterators",
+            "9: " + getCheckMessage(clazz, MSG_LEX, "com.sun.xml.internal.xsom.impl.scd.Iterators",
                 "java.awt.Dialog"),
-            "12: " + getCheckMessage(clazz, MSG_NONGROUP_EXPECTED, STATIC,
+            "11: " + getCheckMessage(clazz, MSG_NONGROUP_EXPECTED, STATIC,
                 "java.io.File.createTempFile"),
-            "14: " + getCheckMessage(clazz, MSG_LEX, "java.util.*", "java.util.StringTokenizer"),
-            "16: " + getCheckMessage(clazz, MSG_LEX, "java.util.concurrent.*",
+            "13: " + getCheckMessage(clazz, MSG_LEX, "java.util.*", "java.util.StringTokenizer"),
+            "15: " + getCheckMessage(clazz, MSG_LEX, "java.util.concurrent.*",
                 "java.util.concurrent.AbstractExecutorService"),
         };
 
@@ -123,7 +123,7 @@ public class CustomImportOrderTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void validTest() throws Exception {
+    public void testValid() throws Exception {
 
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
@@ -135,7 +135,7 @@ public class CustomImportOrderTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void validGoogleStyleOrderOfImportsTest() throws Exception {
+    public void testValidGoogleStyleOrderOfImports() throws Exception {
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
         final Configuration checkConfig = getCheckConfig("CustomImportOrder");

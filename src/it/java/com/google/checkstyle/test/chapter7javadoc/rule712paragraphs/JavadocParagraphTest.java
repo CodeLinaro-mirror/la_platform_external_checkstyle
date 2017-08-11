@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -38,7 +38,7 @@ public class JavadocParagraphTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void javadocParagraphCorrectTest() throws Exception {
+    public void testJavadocParagraphCorrect() throws Exception {
 
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
@@ -50,7 +50,7 @@ public class JavadocParagraphTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void javadocParagraphIncorrectTest() throws Exception {
+    public void testJavadocParagraphIncorrect() throws Exception {
 
         final String msgBefore = getCheckMessage(JavadocParagraphCheck.class,
                 "javadoc.paragraph.line.before");

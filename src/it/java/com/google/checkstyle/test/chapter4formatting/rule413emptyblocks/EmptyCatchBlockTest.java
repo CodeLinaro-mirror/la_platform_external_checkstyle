@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -38,12 +38,14 @@ public class EmptyCatchBlockTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void emptyBlockTestCatch() throws Exception {
+    public void testEmptyBlockCatch() throws Exception {
 
         final String[] expected = {
             "28: " + getCheckMessage(EmptyCatchBlockCheck.class, "catch.block.empty"),
             "49: " + getCheckMessage(EmptyCatchBlockCheck.class, "catch.block.empty"),
             "71: " + getCheckMessage(EmptyCatchBlockCheck.class, "catch.block.empty"),
+            "79: " + getCheckMessage(EmptyCatchBlockCheck.class, "catch.block.empty"),
+            "83: " + getCheckMessage(EmptyCatchBlockCheck.class, "catch.block.empty"),
         };
 
         final Configuration checkConfig = getCheckConfig("EmptyCatchBlock");

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -20,14 +20,21 @@
 package com.puppycrawl.tools.checkstyle.api;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.lang.reflect.Method;
 import java.text.MessageFormat;
+import java.util.Arrays;
+import java.util.BitSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 import org.junit.Test;
+import org.powermock.reflect.Whitebox;
 
 import com.puppycrawl.tools.checkstyle.TreeWalker;
 
@@ -117,14 +124,101 @@ public class DetailASTTest {
     }
 
     @Test
+    public void testClearBranchTokenTypes() throws Exception {
+        final DetailAST parent = new DetailAST();
+        final DetailAST child = new DetailAST();
+        parent.setFirstChild(child);
+
+        final List<Consumer<DetailAST>> clearBranchTokenTypesMethods = Arrays.asList(
+            ast -> child.setFirstChild(ast),
+            ast -> child.setNextSibling(ast),
+            ast -> child.addPreviousSibling(ast),
+            ast -> child.addNextSibling(ast),
+            ast -> child.addChild(ast),
+            ast -> {
+                try {
+                    Whitebox.invokeMethod(child, "setParent", ast);
+                }
+                // -@cs[IllegalCatch] Cannot avoid catching it.
+                catch (Exception exception) {
+                    throw new IllegalStateException(exception);
+                }
+            }
+        );
+
+        for (Consumer<DetailAST> method : clearBranchTokenTypesMethods) {
+            final BitSet branchTokenTypes = Whitebox.invokeMethod(parent, "getBranchTokenTypes");
+            method.accept(null);
+            final BitSet branchTokenTypes2 = Whitebox.invokeMethod(parent, "getBranchTokenTypes");
+            assertEquals(branchTokenTypes, branchTokenTypes2);
+            assertNotSame(branchTokenTypes, branchTokenTypes2);
+        }
+    }
+
+    @Test
+    public void testClearChildCountCache() throws Exception {
+        final DetailAST parent = new DetailAST();
+        final DetailAST child = new DetailAST();
+        parent.setFirstChild(child);
+
+        final List<Consumer<DetailAST>> clearChildCountCacheMethods = Arrays.asList(
+            ast -> child.setNextSibling(ast),
+            ast -> child.addPreviousSibling(ast),
+            ast -> child.addNextSibling(ast)
+        );
+
+        for (Consumer<DetailAST> method : clearChildCountCacheMethods) {
+            final int startCount = parent.getChildCount();
+            method.accept(null);
+            final int intermediateCount = Whitebox.getInternalState(parent, "childCount");
+            final int finishCount = parent.getChildCount();
+            assertEquals(startCount, finishCount);
+            assertEquals(Integer.MIN_VALUE, intermediateCount);
+        }
+
+        final int startCount = child.getChildCount();
+        child.addChild(null);
+        final int intermediateCount = Whitebox.getInternalState(child, "childCount");
+        final int finishCount = child.getChildCount();
+        assertEquals(startCount, finishCount);
+        assertEquals(Integer.MIN_VALUE, intermediateCount);
+    }
+
+    @Test
+    public void testAddNextSibling() {
+        final DetailAST parent = new DetailAST();
+        final DetailAST child = new DetailAST();
+        final DetailAST sibling = new DetailAST();
+        final DetailAST newSibling = new DetailAST();
+        parent.setFirstChild(child);
+        child.setNextSibling(sibling);
+
+        child.addNextSibling(newSibling);
+        assertTrue(newSibling.getParent().equals(parent));
+        assertTrue(newSibling.getNextSibling().equals(sibling));
+        assertTrue(child.getNextSibling().equals(newSibling));
+    }
+
+    @Test
     public void testTreeStructure() throws Exception {
         checkDir(new File("src/test/resources/com/puppycrawl/tools/checkstyle"));
     }
 
+    @Test
+    public void testToString() {
+        final DetailAST ast = new DetailAST();
+        ast.setText("text");
+        ast.setColumnNo(0);
+        ast.setLineNo(0);
+        assertEquals("text[0x0]", ast.toString());
+    }
+
     private static void checkDir(File dir) throws Exception {
-        final File[] files = dir.listFiles(file -> (file.getName().endsWith(".java")
+        final File[] files = dir.listFiles(file -> {
+            return (file.getName().endsWith(".java")
                 || file.isDirectory())
-            && !file.getName().endsWith("InputGrammar.java"));
+                && !file.getName().endsWith("InputGrammar.java");
+        });
         for (File file : files) {
             if (file.isFile()) {
                 checkFile(file.getCanonicalPath());
@@ -141,15 +235,45 @@ public class DetailASTTest {
         final FileContents contents = new FileContents(text);
         final DetailAST rootAST = TreeWalker.parse(contents);
         if (rootAST != null) {
-            checkTree(rootAST, null, null, filename, rootAST);
+            checkTree(filename, rootAST);
         }
     }
 
-    private static void checkTree(final DetailAST node,
-                           final DetailAST parent,
-                           final DetailAST prev,
-                           final String filename,
-                           final DetailAST root) {
+    private static void checkTree(final String filename, final DetailAST root) {
+        DetailAST curNode = root;
+        DetailAST parent = null;
+        DetailAST prev = null;
+        while (curNode != null) {
+            checkNode(curNode, parent, prev, filename, root);
+            DetailAST toVisit = curNode.getFirstChild();
+            if (toVisit == null) {
+                while (curNode != null && toVisit == null) {
+                    toVisit = curNode.getNextSibling();
+                    if (toVisit == null) {
+                        curNode = curNode.getParent();
+                        if (curNode != null) {
+                            parent = curNode.getParent();
+                        }
+                    }
+                    else {
+                        prev = curNode;
+                        curNode = toVisit;
+                    }
+                }
+            }
+            else {
+                parent = curNode;
+                curNode = toVisit;
+                prev = null;
+            }
+        }
+    }
+
+    private static void checkNode(final DetailAST node,
+                                  final DetailAST parent,
+                                  final DetailAST prev,
+                                  final String filename,
+                                  final DetailAST root) {
         final Object[] params = {
             node, parent, prev, filename, root,
         };
@@ -161,14 +285,5 @@ public class DetailASTTest {
                 "Bad prev node={0} prev={2} parent={1} filename={3} root={4}", Locale.ROOT);
         final String badPrevMsg = badPrevFormatter.format(params);
         assertEquals(badPrevMsg, prev, node.getPreviousSibling());
-
-        if (node.getFirstChild() != null) {
-            checkTree(node.getFirstChild(), node, null,
-                      filename, root);
-        }
-        if (node.getNextSibling() != null) {
-            checkTree(node.getNextSibling(), parent, node,
-                      filename, root);
-        }
     }
 }

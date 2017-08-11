@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -53,13 +53,21 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
 public class BaseCheckTestSupport {
     private static final Pattern WARN_PATTERN = CommonUtils
-            .createPattern(".*[ ]*//[ ]*warn[ ]*|/[*]warn[*]/");
+            .createPattern(".*[ ]*//[ ]*warn[ ]*|/[*]\\s?warn\\s?[*]/");
 
     private static final String XML_NAME = "/google_checks.xml";
 
     private static Configuration configuration;
 
-    protected final ByteArrayOutputStream stream = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream stream = new ByteArrayOutputStream();
+
+    /**
+     * Returns test logger.
+     * @return logger test logger
+     */
+    public BriefUtLogger getBriefUtLogger() {
+        return new BriefUtLogger(stream);
+    }
 
     /**
      * Returns {@link Configuration} based on Google's checks xml-configuration (google_checks.xml).
@@ -82,7 +90,7 @@ public class BaseCheckTestSupport {
      * @param clazz check class.
      * @return {@link DefaultConfiguration} instance.
      */
-    protected static DefaultConfiguration createCheckConfig(Class<?> clazz) {
+    private static DefaultConfiguration createCheckConfig(Class<?> clazz) {
         return new DefaultConfiguration(clazz.getName());
     }
 
@@ -103,7 +111,7 @@ public class BaseCheckTestSupport {
         checker.setLocaleLanguage(locale.getLanguage());
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.configure(dc);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
         return checker;
     }
 
@@ -218,16 +226,18 @@ public class BaseCheckTestSupport {
      */
     protected String getCheckMessage(Class<? extends AbstractViolationReporter> aClass,
             String messageKey, Object... arguments) {
-        final Properties pr = new Properties();
+        String checkMessage;
         try {
+            final Properties pr = new Properties();
             pr.load(aClass.getResourceAsStream("messages.properties"));
+            final MessageFormat formatter = new MessageFormat(pr.getProperty(messageKey),
+                    Locale.ROOT);
+            checkMessage = formatter.format(arguments);
         }
         catch (IOException ex) {
-            return null;
+            checkMessage = null;
         }
-        final MessageFormat formatter = new MessageFormat(pr.getProperty(messageKey),
-                Locale.ROOT);
-        return formatter.format(arguments);
+        return checkMessage;
     }
 
     /**
@@ -237,13 +247,15 @@ public class BaseCheckTestSupport {
      */
     protected String getCheckMessage(Map<String, String> messages, String messageKey,
             Object... arguments) {
+        String checkMessage = null;
         for (Map.Entry<String, String> entry : messages.entrySet()) {
             if (messageKey.equals(entry.getKey())) {
                 final MessageFormat formatter = new MessageFormat(entry.getValue(), Locale.ROOT);
-                return formatter.format(arguments);
+                checkMessage = formatter.format(arguments);
+                break;
             }
         }
-        return null;
+        return checkMessage;
     }
 
     /**
@@ -254,13 +266,43 @@ public class BaseCheckTestSupport {
      * @throws CheckstyleException if exception occurs during configuration loading.
      */
     protected static Configuration getCheckConfig(String checkName) throws CheckstyleException {
+        final Configuration result;
         final List<Configuration> configs = getCheckConfigs(checkName);
-        if (configs.isEmpty()) {
-            return null;
+        if (configs.size() == 1) {
+            result = configs.get(0);
         }
         else {
-            return configs.get(0);
+            throw new IllegalStateException("multiple instances of the same Check are detected");
         }
+        return result;
+    }
+
+    /**
+     * Returns {@link Configuration} instance for the given check name.
+     * This implementation uses {@link BaseCheckTestSupport#getConfiguration()} method inside.
+     * @param checkName check name.
+     * @return {@link Configuration} instance for the given check name.
+     * @throws CheckstyleException if exception occurs during configuration loading.
+     */
+    protected static Configuration getCheckConfig(String checkName, String checkId)
+            throws CheckstyleException {
+        final Configuration result;
+        final List<Configuration> configs = getCheckConfigs(checkName);
+        if (configs.size() == 1) {
+            result = configs.get(0);
+        }
+        else {
+            result = configs.stream().filter(conf -> {
+                try {
+                    return conf.getAttribute("id").equals(checkId);
+                }
+                catch (CheckstyleException ex) {
+                    throw new IllegalStateException("problem to get ID attribute from " + conf, ex);
+                }
+            })
+            .findFirst().orElseGet(null);
+        }
+        return result;
     }
 
     /**
@@ -289,11 +331,12 @@ public class BaseCheckTestSupport {
     }
 
     private static String removeDeviceFromPathOnWindows(String path) {
+        String fixedPath = path;
         final String os = System.getProperty("os.name", "Unix");
         if (os.startsWith("Windows")) {
-            return path.substring(path.indexOf(':') + 1);
+            fixedPath = path.substring(path.indexOf(':') + 1);
         }
-        return path;
+        return fixedPath;
     }
 
     /**

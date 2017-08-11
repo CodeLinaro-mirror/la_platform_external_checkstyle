@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -48,7 +48,7 @@ public class MemberNameTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void memberNameTest() throws Exception {
+    public void testMemberName() throws Exception {
 
         final String[] expected = {
             "5:16: " + getCheckMessage(checkConfig.getMessages(), MSG_KEY, "mPublic", format),
@@ -73,7 +73,7 @@ public class MemberNameTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void simpleTest() throws Exception {
+    public void testSimple() throws Exception {
 
         final String[] expected = {
             "12:17: " + getCheckMessage(checkConfig.getMessages(), MSG_KEY, "bad$Static", format),

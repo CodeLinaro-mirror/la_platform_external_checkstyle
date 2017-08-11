@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -26,19 +26,24 @@ import java.util.regex.Pattern;
 
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
-public class ExclusionBeforeExecutionFileFilterTest extends BaseCheckTestSupport {
+public class ExclusionBeforeExecutionFileFilterTest extends AbstractModuleTestSupport {
+    @Override
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/filefilters";
+    }
+
     @Test
     public void testAccept() {
         final String fileName = "BAD";
         final BeforeExecutionExclusionFileFilter filter =
                 createExclusionBeforeExecutionFileFilter(fileName);
 
-        assertTrue(filter.accept("ATest.java"));
+        assertTrue("Should accept if file does not exist", filter.accept("ATest.java"));
     }
 
     @Test
@@ -47,7 +52,7 @@ public class ExclusionBeforeExecutionFileFilterTest extends BaseCheckTestSupport
         final BeforeExecutionExclusionFileFilter filter =
                 createExclusionBeforeExecutionFileFilter(fileName);
 
-        assertTrue(filter.accept("AnyJava.java"));
+        assertTrue("Should accept if file is null", filter.accept("AnyJava.java"));
     }
 
     @Test
@@ -56,7 +61,7 @@ public class ExclusionBeforeExecutionFileFilterTest extends BaseCheckTestSupport
         final BeforeExecutionExclusionFileFilter filter =
                 createExclusionBeforeExecutionFileFilter(fileName);
 
-        assertFalse(filter.accept("ATest.java"));
+        assertFalse("Should reject file, but did not", filter.accept("ATest.java"));
     }
 
     @Test

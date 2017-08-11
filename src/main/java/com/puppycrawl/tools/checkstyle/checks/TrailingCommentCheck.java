@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -41,7 +41,7 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
  * Format property is intended to deal with the "} // while" example.
  * </p>
  *
- * <p>Rationale: Steve McConnel in &quot;Code Complete&quot; suggests that endline
+ * <p>Rationale: Steve McConnell in &quot;Code Complete&quot; suggests that endline
  * comments are a bad practice. An end line comment would
  * be one that is on the same line as actual code. For example:
  * <pre>
@@ -109,7 +109,7 @@ public class TrailingCommentCheck extends AbstractCheck {
     private Pattern legalComment;
 
     /** The regexp to match against. */
-    private Pattern format = Pattern.compile("^[\\s\\});]*$");
+    private Pattern format = Pattern.compile("^[\\s});]*$");
 
     /**
      * Sets patter for legal trailing comments.
@@ -150,9 +150,9 @@ public class TrailingCommentCheck extends AbstractCheck {
     @Override
     public void beginTree(DetailAST rootAST) {
         final Map<Integer, TextBlock> cppComments = getFileContents()
-                .getCppComments();
+                .getSingleLineComments();
         final Map<Integer, List<TextBlock>> cComments = getFileContents()
-                .getCComments();
+                .getBlockComments();
         final Set<Integer> lines = new HashSet<>();
         lines.addAll(cppComments.keySet());
         lines.addAll(cComments.keySet());
@@ -172,7 +172,8 @@ public class TrailingCommentCheck extends AbstractCheck {
 
                 // do not check comment which doesn't end line
                 if (comment.getText().length == 1
-                        && !line.substring(comment.getEndColNo() + 1).trim().isEmpty()) {
+                        && !CommonUtils.isBlank(line
+                            .substring(comment.getEndColNo() + 1))) {
                     continue;
                 }
             }

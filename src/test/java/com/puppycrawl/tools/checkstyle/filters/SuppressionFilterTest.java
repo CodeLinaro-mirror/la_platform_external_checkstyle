@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -23,7 +23,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -41,8 +40,7 @@ import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 
 import com.google.common.io.Closeables;
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
-import com.puppycrawl.tools.checkstyle.BriefUtLogger;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.Checker;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.AuditEvent;
@@ -53,14 +51,14 @@ import nl.jqno.equalsverifier.Warning;
 
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({SuppressionFilter.class, CommonUtils.class})
-public class SuppressionFilterTest extends BaseCheckTestSupport {
+public class SuppressionFilterTest extends AbstractModuleTestSupport {
 
     @Rule
     public final TemporaryFolder temporaryFolder = new TemporaryFolder();
 
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("filters" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/filters";
     }
 
     @Test
@@ -78,50 +76,52 @@ public class SuppressionFilterTest extends BaseCheckTestSupport {
         final String fileName = "src/test/resources/com/puppycrawl/tools/checkstyle/filters/"
                           + "suppressions_none.xml";
         final boolean optional = false;
-        final SuppressionFilter filter = createSupressionFilter(fileName, optional);
+        final SuppressionFilter filter = createSuppressionFilter(fileName, optional);
 
         final AuditEvent ev = new AuditEvent(this, "ATest.java", null);
 
-        assertTrue(filter.accept(ev));
+        assertTrue("Audit event should be excepted when there are no suppressions",
+            filter.accept(ev));
     }
 
     @Test
     public void testAcceptOnNullFile() throws CheckstyleException {
         final String fileName = null;
         final boolean optional = false;
-        final SuppressionFilter filter = createSupressionFilter(fileName, optional);
+        final SuppressionFilter filter = createSuppressionFilter(fileName, optional);
 
         final AuditEvent ev = new AuditEvent(this, "AnyJava.java", null);
-
-        assertTrue(filter.accept(ev));
+        assertTrue("Audit event on null file should be excepted, but was not", filter.accept(ev));
     }
 
     @Test
-    public void testNonExistanceSuppressionFileWithFalseOptional() {
+    public void testNonExistingSuppressionFileWithFalseOptional() {
         final String fileName = "src/test/resources/com/puppycrawl/tools/checkstyle/filters/"
-                + "non_existance_suppresion_file.xml";
+                + "non_existing_suppression_file.xml";
         try {
             final boolean optional = false;
-            createSupressionFilter(fileName, optional);
+            createSuppressionFilter(fileName, optional);
             fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
-            assertEquals("Unable to find: " + fileName, ex.getMessage());
+            assertEquals("Invalid error message",
+                "Unable to find: " + fileName, ex.getMessage());
         }
     }
 
     @Test
-    public void testExistanceInvalidSuppressionFileWithTrueOptional() {
+    public void testExistingInvalidSuppressionFileWithTrueOptional() {
         final String fileName = "src/test/resources/com/puppycrawl/tools/checkstyle/filters/"
                 + "suppressions_invalid_file.xml";
         try {
             final boolean optional = true;
-            createSupressionFilter(fileName, optional);
+            createSuppressionFilter(fileName, optional);
             fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
-            assertEquals("Unable to parse " + fileName + " - invalid files or checks format",
-                    ex.getMessage());
+            assertEquals("Invalid error message",
+                "Unable to parse " + fileName + " - invalid files or checks format",
+                ex.getMessage());
         }
     }
 
@@ -130,11 +130,12 @@ public class SuppressionFilterTest extends BaseCheckTestSupport {
         final String fileName = "src/test/resources/com/puppycrawl/tools/checkstyle/filters/"
                 + "suppressions_none.xml";
         final boolean optional = true;
-        final SuppressionFilter filter = createSupressionFilter(fileName, optional);
+        final SuppressionFilter filter = createSuppressionFilter(fileName, optional);
 
         final AuditEvent ev = new AuditEvent(this, "AnyFile.java", null);
 
-        assertTrue(filter.accept(ev));
+        assertTrue("Suppression file with true optional was not accepted",
+            filter.accept(ev));
     }
 
     @Test
@@ -156,33 +157,37 @@ public class SuppressionFilterTest extends BaseCheckTestSupport {
         BDDMockito.given(CommonUtils.getUriByFilename(fileName)).willReturn(uri);
 
         final boolean optional = true;
-        final SuppressionFilter filter = createSupressionFilter(fileName, optional);
+        final SuppressionFilter filter = createSuppressionFilter(fileName, optional);
         final AuditEvent ev = new AuditEvent(this, "AnyFile.java", null);
-        assertTrue(filter.accept(ev));
+        assertTrue(
+            "Event was not excepted when IOException is thrown while reading suppression file",
+            filter.accept(ev));
     }
 
     @Test
-    public void testNonExistanceSuppressionFileWithTrueOptional() throws Exception {
+    public void testNonExistingSuppressionFileWithTrueOptional() throws Exception {
         final String fileName = "src/test/resources/com/puppycrawl/tools/checkstyle/filters/"
-                + "non_existance_suppresion_file.xml";
+                + "non_existing_suppression_file.xml";
         final boolean optional = true;
-        final SuppressionFilter filter = createSupressionFilter(fileName, optional);
+        final SuppressionFilter filter = createSuppressionFilter(fileName, optional);
 
         final AuditEvent ev = new AuditEvent(this, "AnyFile.java", null);
 
-        assertTrue(filter.accept(ev));
+        assertTrue("Should except event when suppression file does not exist",
+            filter.accept(ev));
     }
 
     @Test
-    public void testNonExistanceSuppressionUrlWithTrueOptional() throws Exception {
+    public void testNonExistingSuppressionUrlWithTrueOptional() throws Exception {
         final String fileName =
                 "http://checkstyle.sourceforge.net/non_existing_suppression.xml";
         final boolean optional = true;
-        final SuppressionFilter filter = createSupressionFilter(fileName, optional);
+        final SuppressionFilter filter = createSuppressionFilter(fileName, optional);
 
         final AuditEvent ev = new AuditEvent(this, "AnyFile.java", null);
 
-        assertTrue(filter.accept(ev));
+        assertTrue("Should except event when suppression file url does not exist",
+            filter.accept(ev));
     }
 
     @Test
@@ -197,7 +202,7 @@ public class SuppressionFilterTest extends BaseCheckTestSupport {
 
         final Checker checker = new Checker();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
         checker.configure(checkerConfig);
 
         final String filePath = temporaryFolder.newFile("file.java").getPath();
@@ -242,7 +247,7 @@ public class SuppressionFilterTest extends BaseCheckTestSupport {
             final Checker checker = new Checker();
             checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
             checker.configure(firstCheckerConfig);
-            checker.addListener(new BriefUtLogger(stream));
+            checker.addListener(getBriefUtLogger());
 
             final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
             final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
@@ -275,9 +280,9 @@ public class SuppressionFilterTest extends BaseCheckTestSupport {
             while (attemptCount <= attemptLimit) {
                 InputStream stream = null;
                 try {
-                    final URL addres = new URL(url);
-                    stream = addres.openStream();
-                    // Attemt to read a byte in order to check wtether file content is available
+                    final URL address = new URL(url);
+                    stream = address.openStream();
+                    // Attempt to read a byte in order to check whether file content is available
                     available = stream.read() != -1;
                     break;
                 }
@@ -303,18 +308,19 @@ public class SuppressionFilterTest extends BaseCheckTestSupport {
     }
 
     private static boolean isUrlReachable(String url) {
+        boolean result = true;
         try {
             final URL verifiableUrl = new URL(url);
             final HttpURLConnection urlConnect = (HttpURLConnection) verifiableUrl.openConnection();
             urlConnect.getContent();
         }
-        catch (IOException ex) {
-            return false;
+        catch (IOException ignored) {
+            result = false;
         }
-        return true;
+        return result;
     }
 
-    private static SuppressionFilter createSupressionFilter(String fileName, boolean optional)
+    private static SuppressionFilter createSuppressionFilter(String fileName, boolean optional)
             throws CheckstyleException {
         final SuppressionFilter suppressionFilter = new SuppressionFilter();
         suppressionFilter.setFile(fileName);

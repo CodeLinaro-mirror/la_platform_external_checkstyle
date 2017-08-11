@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -38,7 +38,6 @@ import java.net.URL;
 import java.util.Dictionary;
 import java.util.regex.Pattern;
 
-import org.apache.commons.beanutils.ConversionException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mockito;
@@ -87,7 +86,7 @@ public class CommonUtilsTest {
             CommonUtils.createPattern("[");
             fail("exception expected");
         }
-        catch (ConversionException ex) {
+        catch (IllegalArgumentException ex) {
             assertEquals("Failed to initialise regular expression [", ex.getMessage());
         }
     }
@@ -98,7 +97,7 @@ public class CommonUtilsTest {
             CommonUtils.createPattern("[", Pattern.MULTILINE);
             fail("exception expected");
         }
-        catch (ConversionException ex) {
+        catch (IllegalArgumentException ex) {
             assertEquals("Failed to initialise regular expression [", ex.getMessage());
         }
     }
@@ -229,6 +228,96 @@ public class CommonUtilsTest {
     }
 
     @Test
+    public void testIsIdentifier() throws Exception {
+        assertTrue(CommonUtils.isIdentifier("aValidIdentifier"));
+    }
+
+    @Test
+    public void testIsIdentifierEmptyString() throws Exception {
+        assertFalse(CommonUtils.isIdentifier(""));
+    }
+
+    @Test
+    public void testIsIdentifierInvalidFirstSymbol() throws Exception {
+        assertFalse(CommonUtils.isIdentifier("1InvalidIdentifier"));
+    }
+
+    @Test
+    public void testIsIdentifierInvalidSymbols() throws Exception {
+        assertFalse(CommonUtils.isIdentifier("invalid#Identifier"));
+    }
+
+    @Test
+    public void testIsName() throws Exception {
+        assertTrue(CommonUtils.isName("a.valid.Nam3"));
+    }
+
+    @Test
+    public void testIsNameEmptyString() throws Exception {
+        assertFalse(CommonUtils.isName(""));
+    }
+
+    @Test
+    public void testIsNameInvalidFirstSymbol() throws Exception {
+        assertFalse(CommonUtils.isName("1.invalid.name"));
+    }
+
+    @Test
+    public void testIsNameEmptyPart() throws Exception {
+        assertFalse(CommonUtils.isName("invalid..name"));
+    }
+
+    @Test
+    public void testIsNameEmptyLastPart() throws Exception {
+        assertFalse(CommonUtils.isName("invalid.name."));
+    }
+
+    @Test
+    public void testIsNameInvalidSymbol() throws Exception {
+        assertFalse(CommonUtils.isName("invalid.name#42"));
+    }
+
+    @Test
+    public void testIsBlank() throws Exception {
+        assertFalse(CommonUtils.isBlank("string"));
+    }
+
+    @Test
+    public void testIsBlankAheadWhitespace() throws Exception {
+        assertFalse(CommonUtils.isBlank("  string"));
+    }
+
+    @Test
+    public void testIsBlankBehindWhitespace() throws Exception {
+        assertFalse(CommonUtils.isBlank("string    "));
+    }
+
+    @Test
+    public void testIsBlankWithWhitespacesAround() throws Exception {
+        assertFalse(CommonUtils.isBlank("    string    "));
+    }
+
+    @Test
+    public void testIsBlankWhitespaceInside() throws Exception {
+        assertFalse(CommonUtils.isBlank("str    ing"));
+    }
+
+    @Test
+    public void testIsBlankNullString() throws Exception {
+        assertTrue(CommonUtils.isBlank(null));
+    }
+
+    @Test
+    public void testIsBlankWithEmptyString() throws Exception {
+        assertTrue(CommonUtils.isBlank(""));
+    }
+
+    @Test
+    public void testIsBlankWithWhitespacesOnly() throws Exception {
+        assertTrue(CommonUtils.isBlank("   "));
+    }
+
+    @Test
     @PrepareForTest({ CommonUtils.class, CommonUtilsTest.class })
     @SuppressWarnings("unchecked")
     public void testLoadSuppressionsUriSyntaxException() throws Exception {
@@ -247,6 +336,21 @@ public class CommonUtilsTest {
             assertTrue(ex.getCause() instanceof URISyntaxException);
             assertEquals("Unable to find: " + fileName, ex.getMessage());
         }
+    }
+
+    @Test
+    public void testIsIntValidString() throws Exception {
+        assertTrue(CommonUtils.isInt("42"));
+    }
+
+    @Test
+    public void testIsIntInvalidString() throws Exception {
+        assertFalse(CommonUtils.isInt("foo"));
+    }
+
+    @Test
+    public void testIsIntNull() throws Exception {
+        assertFalse(CommonUtils.isInt(null));
     }
 
     private static class TestCloseable implements Closeable {

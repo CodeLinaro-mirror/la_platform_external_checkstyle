@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -34,9 +34,10 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.powermock.reflect.Whitebox;
 import org.xml.sax.InputSource;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractPathTestSupport;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.FilterSet;
 
@@ -47,22 +48,22 @@ import com.puppycrawl.tools.checkstyle.api.FilterSet;
  */
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({ SuppressionsLoader.class, SuppressionsLoaderTest.class })
-public class SuppressionsLoaderTest extends BaseCheckTestSupport {
+public class SuppressionsLoaderTest extends AbstractPathTestSupport {
     @Rule
     public final ExpectedException thrown = ExpectedException.none();
 
     @Override
-    protected String getPath(String filename) {
-        return "src/test/resources/com/puppycrawl/tools/checkstyle/filters/" + filename;
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/filters";
     }
 
     @Test
-    public void testNoSuppressions()
-            throws CheckstyleException {
+    public void testNoSuppressions() throws Exception {
         final FilterSet fc =
             SuppressionsLoader.loadSuppressions(getPath("suppressions_none.xml"));
         final FilterSet fc2 = new FilterSet();
-        assertEquals(fc2, fc);
+        assertEquals("No suppressions should be loaded, but found: " + fc.getFilters().size(),
+            fc2, fc);
     }
 
     @Test
@@ -85,7 +86,7 @@ public class SuppressionsLoaderTest extends BaseCheckTestSupport {
         // when https://github.com/jayway/powermock/issues/428 will be fixed
         if (actualFilterSet != null) {
             final FilterSet expectedFilterSet = new FilterSet();
-            assertEquals(expectedFilterSet, actualFilterSet);
+            assertEquals("Failed to load from url", expectedFilterSet, actualFilterSet);
         }
     }
 
@@ -96,7 +97,7 @@ public class SuppressionsLoaderTest extends BaseCheckTestSupport {
             fail("exception expected");
         }
         catch (CheckstyleException ex) {
-            assertEquals("Unable to find: http", ex.getMessage());
+            assertEquals("Invalid error message", "Unable to find: http", ex.getMessage());
         }
     }
 
@@ -107,13 +108,13 @@ public class SuppressionsLoaderTest extends BaseCheckTestSupport {
             fail("exception expected");
         }
         catch (CheckstyleException ex) {
-            assertEquals("Unable to find: http://^%$^* %&% %^&", ex.getMessage());
+            assertEquals("Invalid error message",
+                "Unable to find: http://^%$^* %&% %^&", ex.getMessage());
         }
     }
 
     @Test
-    public void testMultipleSuppression()
-            throws CheckstyleException {
+    public void testMultipleSuppression() throws Exception {
         final FilterSet fc =
             SuppressionsLoader.loadSuppressions(getPath("suppressions_multiple.xml"));
         final FilterSet fc2 = new FilterSet();
@@ -133,37 +134,45 @@ public class SuppressionsLoaderTest extends BaseCheckTestSupport {
         se3.setLines("1,2-3");
         se3.setColumns("1,2-3");
         fc2.addFilter(se3);
-        assertEquals(fc2, fc);
+        assertEquals("Multiple suppressions were loaded incorrectly", fc2, fc);
     }
 
     @Test
-    public void testNoFile() {
+    public void testNoFile() throws IOException {
         final String fn = getPath("suppressions_no_file.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
         }
         catch (CheckstyleException ex) {
-            assertTrue(ex.getMessage().startsWith("Unable to parse " + fn));
-            assertTrue(ex.getMessage().contains("\"files\""));
-            assertTrue(ex.getMessage().contains("\"suppress\""));
+            final String messageStart = "Unable to parse " + fn;
+            assertTrue("Exception message should start with: " + messageStart,
+                ex.getMessage().startsWith("Unable to parse " + fn));
+            assertTrue("Exception message should contain \"files\"",
+                ex.getMessage().contains("\"files\""));
+            assertTrue("Exception message should contain \"suppress\"",
+                ex.getMessage().contains("\"suppress\""));
         }
     }
 
     @Test
-    public void testNoCheck() {
+    public void testNoCheck() throws IOException {
         final String fn = getPath("suppressions_no_check.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
         }
         catch (CheckstyleException ex) {
-            assertTrue(ex.getMessage().startsWith("Unable to parse " + fn));
-            assertTrue(ex.getMessage().contains("\"checks\""));
-            assertTrue(ex.getMessage().contains("\"suppress\""));
+            final String messageStart = "Unable to parse " + fn;
+            assertTrue("Exception message should start with: " + messageStart,
+                ex.getMessage().startsWith(messageStart));
+            assertTrue("Exception message should contain \"checks\"",
+                ex.getMessage().contains("\"checks\""));
+            assertTrue("Exception message should contain \"suppress\"",
+                ex.getMessage().contains("\"suppress\""));
         }
     }
 
     @Test
-    public void testBadInt() {
+    public void testBadInt() throws IOException {
         final String fn = getPath("suppressions_bad_int.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
@@ -204,15 +213,16 @@ public class SuppressionsLoaderTest extends BaseCheckTestSupport {
     }
 
     private static boolean isUrlReachable(String url) {
+        boolean result = true;
         try {
             final URL verifiableUrl = new URL(url);
             final HttpURLConnection urlConnect = (HttpURLConnection) verifiableUrl.openConnection();
             urlConnect.getContent();
         }
-        catch (IOException ex) {
-            return false;
+        catch (IOException ignored) {
+            result = false;
         }
-        return true;
+        return result;
     }
 
     @Test
@@ -248,13 +258,13 @@ public class SuppressionsLoaderTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void testNoCheckNoId() {
+    public void testNoCheckNoId() throws IOException {
         final String fn = getPath("suppressions_no_check_and_id.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
         }
         catch (CheckstyleException ex) {
-            assertEquals(
+            assertEquals("Invalid error message",
                 "Unable to parse " + fn + " - missing checks and id attribute",
                 ex.getMessage());
         }
@@ -263,28 +273,39 @@ public class SuppressionsLoaderTest extends BaseCheckTestSupport {
     @Test
     public void testNoCheckYesId() throws Exception {
         final String fn = getPath("suppressions_id.xml");
-        SuppressionsLoader.loadSuppressions(fn);
+        final FilterSet set = SuppressionsLoader.loadSuppressions(fn);
+
+        assertEquals("Invalid number of filters", 1, set.getFilters().size());
     }
 
     @Test
-    public void testInvalidFileFormat() {
+    public void testInvalidFileFormat() throws IOException {
         final String fn = getPath("suppressions_invalid_file.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
         }
         catch (CheckstyleException ex) {
-            assertEquals(
+            assertEquals("Invalid error message",
                 "Unable to parse " + fn + " - invalid files or checks format",
                 ex.getMessage());
         }
     }
 
     @Test
-    public void testLoadFromClasspath()
-            throws CheckstyleException {
+    public void testLoadFromClasspath() throws Exception {
         final FilterSet fc =
             SuppressionsLoader.loadSuppressions(getPath("suppressions_none.xml"));
         final FilterSet fc2 = new FilterSet();
-        assertEquals(fc2, fc);
+        assertEquals("Suppressions were not loaded", fc2, fc);
+    }
+
+    @Test
+    public void testSettingModuleId() throws Exception {
+        final FilterSet fc =
+                SuppressionsLoader.loadSuppressions(getPath("suppressions_with_id.xml"));
+        final SuppressElement suppressElement = (SuppressElement) fc.getFilters().toArray()[0];
+
+        final String id = Whitebox.getInternalState(suppressElement, "moduleId");
+        assertEquals("Id has to be defined", "someId", id);
     }
 }

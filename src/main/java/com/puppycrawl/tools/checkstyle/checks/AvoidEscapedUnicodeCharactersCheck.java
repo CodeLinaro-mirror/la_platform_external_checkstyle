@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -28,12 +28,13 @@ import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TextBlock;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
 /**
  * <p>
  * Restrict using <a href =
  * "http://docs.oracle.com/javase/specs/jls/se8/html/jls-3.html#jls-3.3">
- * Unicode escapes</a> (e.g. \u221e).
+ * Unicode escapes</a> (such as {@code &#92;u221e}).
  * It is possible to allow using escapes for
  * <a href="https://en.wiktionary.org/wiki/Appendix:Control_characters">
  * non-printable(control) characters</a>.
@@ -45,8 +46,8 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * <p>
  * Examples of using Unicode:</p>
  * <pre>
- * String unitAbbrev = "μs"; //Best: perfectly clear even without a comment.
- * String unitAbbrev = "\u03bcs"; //Poor: the reader has no idea what this is.
+ * String unitAbbrev = "μs";      // Best: perfectly clear even without a comment.
+ * String unitAbbrev = "&#92;u03bcs"; // Poor: the reader has no idea what this is.
  * </pre>
  * <p>
  * An example of how to configure the check is:
@@ -58,7 +59,7 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * An example of non-printable(control) characters.
  * </p>
  * <pre>
- * return '\ufeff' + content; // byte order mark
+ * return '&#92;ufeff' + content; // byte order mark
  * </pre>
  * <p>
  * An example of how to configure the check to allow using escapes
@@ -73,7 +74,7 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * Example of using escapes with trail comment:
  * </p>
  * <pre>
- * String unitAbbrev = "\u03bcs"; // Greek letter mu, "s"
+ * String unitAbbrev = "&#92;u03bcs"; // Greek letter mu, "s"
  * </pre>
  * <p>An example of how to configure the check to allow using escapes
  * if trail comment is present:
@@ -86,7 +87,7 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * <p>Example of using escapes if literal contains only them:
  * </p>
  * <pre>
- * String unitAbbrev = "\u03bc\u03bc\u03bc";
+ * String unitAbbrev = "&#92;u03bc&#92;u03bc&#92;u03bc";
  * </pre>
  * <p>An example of how to configure the check to allow escapes
  * if literal contains only them:
@@ -118,10 +119,15 @@ public class AvoidEscapedUnicodeCharactersCheck
     /** Regular expression for Unicode chars. */
     private static final Pattern UNICODE_REGEXP = Pattern.compile("\\\\u[a-fA-F0-9]{4}");
 
-    /** Regular expression Unicode control characters. */
+    /**
+     * Regular expression Unicode control characters.
+     *
+     * @see <a href="https://en.wiktionary.org/wiki/Appendix:Control_characters">
+     *     Appendix:Control characters</a>
+     */
     private static final Pattern UNICODE_CONTROL = Pattern.compile("\\\\(u|U)"
-            + "(00[0-1][0-1A-Fa-f]|00[8-9][0-9A-Fa-f]|034(f|F)|070(f|F)"
-            + "|180(e|E)|200[b-fB-F]|202[b-eB-E]|206[0-4a-fA-F]"
+            + "(00[0-1][0-9A-Fa-f]|00[8-9][0-9A-Fa-f]|00(a|A)(d|D)|034(f|F)|070(f|F)"
+            + "|180(e|E)|200[b-fB-F]|202[a-eA-E]|206[0-4a-fA-F]"
             + "|[fF]{3}[9a-bA-B]|[fF][eE][fF]{2})");
 
     /** Regular expression for all escaped chars. */
@@ -220,8 +226,8 @@ public class AvoidEscapedUnicodeCharactersCheck
 
     @Override
     public void beginTree(DetailAST rootAST) {
-        singlelineComments = getFileContents().getCppComments();
-        blockComments = getFileContents().getCComments();
+        singlelineComments = getFileContents().getSingleLineComments();
+        blockComments = getFileContents().getBlockComments();
     }
 
     @Override
@@ -276,11 +282,11 @@ public class AvoidEscapedUnicodeCharactersCheck
             result = true;
         }
         else {
-            final String line = getLines()[lineNo - 1];
             final List<TextBlock> commentList = blockComments.get(lineNo);
             if (commentList != null) {
                 final TextBlock comment = commentList.get(commentList.size() - 1);
-                result = isTrailingCComent(comment, line);
+                final String line = getLines()[lineNo - 1];
+                result = isTrailingBlockComment(comment, line);
             }
         }
         return result;
@@ -292,9 +298,9 @@ public class AvoidEscapedUnicodeCharactersCheck
      * @param line the line where the comment starts.
      * @return true if the comment is trailing.
      */
-    private static boolean isTrailingCComent(TextBlock comment, String line) {
+    private static boolean isTrailingBlockComment(TextBlock comment, String line) {
         return comment.getText().length != 1
-            || line.substring(comment.getEndColNo() + 1).trim().isEmpty();
+            || CommonUtils.isBlank(line.substring(comment.getEndColNo() + 1));
     }
 
     /**

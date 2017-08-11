@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -20,24 +20,42 @@
 package com.puppycrawl.tools.checkstyle.checks;
 
 import static com.puppycrawl.tools.checkstyle.checks.TranslationCheck.MSG_KEY;
+import static com.puppycrawl.tools.checkstyle.checks.TranslationCheck.MSG_KEY_MISSING_TRANSLATION_FILE;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.endsWith;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.util.Set;
+import java.util.SortedSet;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.Mockito;
+import org.mockito.runners.MockitoJUnitRunner;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.Checker;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
+import com.puppycrawl.tools.checkstyle.api.LocalizedMessage;
+import com.puppycrawl.tools.checkstyle.api.MessageDispatcher;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
-public class TranslationCheckTest extends BaseCheckTestSupport {
+@RunWith(MockitoJUnitRunner.class)
+public class TranslationCheckTest extends AbstractModuleTestSupport {
+    @Captor
+    private ArgumentCaptor<SortedSet<LocalizedMessage>> captor;
+
     @Override
     protected DefaultConfiguration createCheckerConfig(
         Configuration config) {
@@ -47,13 +65,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
     }
 
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator + filename);
-    }
-
-    @Override
-    protected String getNonCompilablePath(String filename) throws IOException {
-        return super.getNonCompilablePath("checks" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/misc/translation";
     }
 
     @Test
@@ -88,6 +101,7 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     public void testLogIoExceptionFileNotFound() throws Exception {
         //I can't put wrong file here. Checkstyle fails before check started.
         //I saw some usage of file or handling of wrong file in Checker, or somewhere
@@ -101,8 +115,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         final Method loadKeys =
             check.getClass().getDeclaredMethod("getTranslationKeys", File.class);
         loadKeys.setAccessible(true);
-        loadKeys.invoke(check, new File(""));
-
+        final Set<String> keys = (Set<String>) loadKeys.invoke(check, new File(""));
+        assertTrue("Translation keys should be empty when File is not found", keys.isEmpty());
     }
 
     @Test
@@ -112,14 +126,19 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         //in checks running part. So I had to do it with reflection to improve coverage.
         final TranslationCheck check = new TranslationCheck();
         final DefaultConfiguration checkConfig = createCheckConfig(TranslationCheck.class);
+        final MessageDispatcher dispatcher = mock(MessageDispatcher.class);
         check.configure(checkConfig);
-        check.setMessageDispatcher(createChecker(checkConfig));
+        check.setMessageDispatcher(dispatcher);
 
         final Method logIoException = check.getClass().getDeclaredMethod("logIoException",
                 IOException.class,
                 File.class);
         logIoException.setAccessible(true);
-        logIoException.invoke(check, new IOException("test exception"), new File(""));
+        final File file = new File("");
+        logIoException.invoke(check, new IOException("test exception"), file);
+
+        Mockito.verify(dispatcher, times(1)).fireErrors(any(String.class), captor.capture());
+        assertThat(captor.getValue().first().getMessage(), endsWith("test exception"));
     }
 
     @Test
@@ -133,7 +152,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'messages_translation.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "messages_translation.properties"),
         };
         verify(
             createChecker(checkConfig),
@@ -153,7 +173,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'messages_translation_de.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "messages_translation_de.properties"),
         };
         verify(
             createChecker(checkConfig),
@@ -172,7 +193,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'messages-translation.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "messages-translation.properties"),
         };
         verify(
             createChecker(checkConfig),
@@ -192,7 +214,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'messages-translation_tr.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "messages-translation_tr.properties"),
         };
         verify(
             createChecker(checkConfig),
@@ -231,7 +254,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
             };
 
         final String[] expected = {
-            "0: Properties file 'messages_home_de.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "messages_home_de.properties"),
         };
         verify(
             createChecker(checkConfig),
@@ -276,7 +300,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'ButtonLabels_ja.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "ButtonLabels_ja.properties"),
         };
         verify(
             createChecker(checkConfig),
@@ -305,7 +330,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'ButtonLabels_ja.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "ButtonLabels_ja.properties"),
         };
 
         verify(
@@ -335,7 +361,8 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'ButtonLabels_ja.properties' is missing.",
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE,
+                    "ButtonLabels_ja.properties"),
         };
 
         verify(
@@ -359,9 +386,9 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         };
 
         final String[] expected = {
-            "0: Properties file 'MyLabelsI18_fr.properties' is missing.",
-            "0: Properties file 'MyLabelsI18_ja.properties' is missing.",
-            };
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE, "MyLabelsI18_fr.properties"),
+            "0: " + getCheckMessage(MSG_KEY_MISSING_TRANSLATION_FILE, "MyLabelsI18_ja.properties"),
+        };
 
         verify(
             createChecker(checkConfig),
@@ -402,8 +429,10 @@ public class TranslationCheckTest extends BaseCheckTestSupport {
         }
         catch (IllegalArgumentException ex) {
             final String exceptionMessage = ex.getMessage();
-            assertThat(exceptionMessage, containsString("11"));
-            assertThat(exceptionMessage, endsWith("[TranslationCheck]"));
+            assertThat("Error message is unexpected",
+                    exceptionMessage, containsString("11"));
+            assertThat("Error message is unexpected",
+                    exceptionMessage, endsWith("[TranslationCheck]"));
         }
     }
 }

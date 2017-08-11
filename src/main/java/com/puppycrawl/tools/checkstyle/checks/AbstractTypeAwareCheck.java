@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -41,6 +41,7 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * @author Oliver Burn
  * @deprecated Checkstyle is not type aware tool and all Checks derived from this
  *     class are potentially unstable.
+ * @noinspection DeprecatedIsStillUsed, AbstractClassWithOnlyOneDirectInheritor
  */
 @Deprecated
 public abstract class AbstractTypeAwareCheck extends AbstractCheck {
@@ -158,6 +159,7 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
     @Override
     public final void leaveToken(DetailAST ast) {
         if (ast.getType() == TokenTypes.CLASS_DEF
+            || ast.getType() == TokenTypes.INTERFACE_DEF
             || ast.getType() == TokenTypes.ENUM_DEF) {
             // perhaps it was inner class
             int dotIdx = currentClassName.lastIndexOf('$');
@@ -208,6 +210,7 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
     }
 
     /**
+     * Returns the current tree's ClassResolver.
      * @return {@code ClassResolver} for current tree.
      */
     private ClassResolver getClassResolver() {
@@ -230,12 +233,14 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
     // -@cs[ForbidWildcardAsReturnType] The class is deprecated and will be removed soon.
     protected final Class<?> resolveClass(String resolvableClassName,
             String className) {
+        Class<?> clazz;
         try {
-            return getClassResolver().resolve(resolvableClassName, className);
+            clazz = getClassResolver().resolve(resolvableClassName, className);
         }
         catch (final ClassNotFoundException ignored) {
-            return null;
+            clazz = null;
         }
+        return clazz;
     }
 
     /**
@@ -314,8 +319,6 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
                  child != null;
                  child = child.getNextSibling()) {
                 if (child.getType() == TokenTypes.TYPE_PARAMETER) {
-                    final String alias =
-                        child.findFirstToken(TokenTypes.IDENT).getText();
                     final DetailAST bounds =
                         child.findFirstToken(TokenTypes.TYPE_UPPER_BOUNDS);
                     if (bounds != null) {
@@ -323,6 +326,8 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
                             FullIdent.createFullIdentBelow(bounds);
                         final AbstractClassInfo classInfo =
                             createClassInfo(new Token(name), currentClassName);
+                        final String alias =
+                                child.findFirstToken(TokenTypes.IDENT).getText();
                         paramsMap.put(alias, classInfo);
                     }
                 }
@@ -361,11 +366,15 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
      */
     protected final AbstractClassInfo createClassInfo(final Token name,
                                               final String surroundingClass) {
+        final AbstractClassInfo result;
         final AbstractClassInfo classInfo = findClassAlias(name.getText());
-        if (classInfo != null) {
-            return new ClassAlias(name, classInfo);
+        if (classInfo == null) {
+            result = new RegularClass(name, surroundingClass, this);
         }
-        return new RegularClass(name, surroundingClass, this);
+        else {
+            result = new ClassAlias(name, classInfo);
+        }
+        return result;
     }
 
     /**
@@ -388,6 +397,7 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
 
     /**
      * Contains class's {@code Token}.
+     * @noinspection ProtectedInnerClass
      */
     protected abstract static class AbstractClassInfo {
         /** {@code FullIdent} associated with this class. */
@@ -406,6 +416,7 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
         }
 
         /**
+         * Returns class associated with that object.
          * @return {@code Class} associated with an object.
          */
         // -@cs[ForbidWildcardAsReturnType] The class is deprecated and will be removed soon.
@@ -465,9 +476,11 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
         @Override
         public String toString() {
             return "RegularClass[name=" + getName()
-                + ", in class=" + surroundingClass
-                + ", loadable=" + loadable
-                + ", class=" + classObj + "]";
+                    + ", in class='" + surroundingClass + '\''
+                    + ", check=" + check.hashCode()
+                    + ", loadable=" + loadable
+                    + ", class=" + classObj
+                    + ']';
         }
     }
 
@@ -499,6 +512,7 @@ public abstract class AbstractTypeAwareCheck extends AbstractCheck {
 
     /**
      * Represents text element with location in the text.
+     * @noinspection ProtectedInnerClass
      */
     protected static class Token {
         /** Token's column number. */

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -23,32 +23,22 @@ import static com.puppycrawl.tools.checkstyle.checks.whitespace.NoWhitespaceAfte
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.junit.Before;
 import org.junit.Test;
 
 import antlr.CommonHiddenStreamToken;
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
 public class NoWhitespaceAfterCheckTest
-    extends BaseCheckTestSupport {
+    extends AbstractModuleTestSupport {
     private DefaultConfiguration checkConfig;
 
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "whitespace" + File.separator + filename);
-    }
-
-    @Override
-    protected String getNonCompilablePath(String filename) throws IOException {
-        return super.getNonCompilablePath("checks" + File.separator
-                + "whitespace" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/whitespace/nowhitespaceafter";
     }
 
     @Before
@@ -73,7 +63,7 @@ public class NoWhitespaceAfterCheckTest
             "136:12: " + getCheckMessage(MSG_KEY, "."),
             "264:2: " + getCheckMessage(MSG_KEY, "."),
         };
-        verify(checkConfig, getPath("InputWhitespace.java"), expected);
+        verify(checkConfig, getPath("InputNoWhitespaceAfter.java"), expected);
     }
 
     @Test
@@ -84,7 +74,7 @@ public class NoWhitespaceAfterCheckTest
             "129:24: " + getCheckMessage(MSG_KEY, "."),
             "136:12: " + getCheckMessage(MSG_KEY, "."),
         };
-        verify(checkConfig, getPath("InputWhitespace.java"), expected);
+        verify(checkConfig, getPath("InputNoWhitespaceAfter.java"), expected);
     }
 
     @Test
@@ -95,7 +85,7 @@ public class NoWhitespaceAfterCheckTest
             "89:23: " + getCheckMessage(MSG_KEY, ")"),
             "241:22: " + getCheckMessage(MSG_KEY, ")"),
         };
-        verify(checkConfig, getPath("InputWhitespace.java"), expected);
+        verify(checkConfig, getPath("InputNoWhitespaceAfter.java"), expected);
     }
 
     @Test
@@ -184,7 +174,7 @@ public class NoWhitespaceAfterCheckTest
 
     @Test
     public void testNpe() throws Exception {
-        verify(checkConfig, getPath("InputNoWhiteSpaceAfterFormerNpe.java"));
+        verify(checkConfig, getPath("InputNoWhitespaceAfterFormerNpe.java"));
     }
 
     @Test
@@ -197,13 +187,23 @@ public class NoWhitespaceAfterCheckTest
     }
 
     @Test
+    public void testMethodReferenceAfter() throws Exception {
+        checkConfig.addAttribute("tokens", "METHOD_REF");
+        final String[] expected = {
+            "17:37: " + getCheckMessage(MSG_KEY, "::"),
+            "18:66: " + getCheckMessage(MSG_KEY, "::"),
+        };
+        verify(checkConfig, getPath("InputNoWhitespaceAfterBadMethodRef.java"), expected);
+    }
+
+    @Test
     public void testVisitTokenSwitchReflection() {
         //unexpected parent for ARRAY_DECLARATOR token
         final DetailAST astImport = mockAST(TokenTypes.IMPORT, "import", "mockfile");
         final DetailAST astArrayDeclarator = mockAST(TokenTypes.ARRAY_DECLARATOR, "[", "mockfile");
-        final DetailAST astRBrake = mockAST(TokenTypes.RBRACK, "[", "mockfile");
+        final DetailAST astRightBracket = mockAST(TokenTypes.RBRACK, "[", "mockfile");
         astImport.addChild(astArrayDeclarator);
-        astArrayDeclarator.addChild(astRBrake);
+        astArrayDeclarator.addChild(astRightBracket);
 
         final NoWhitespaceAfterCheck check = new NoWhitespaceAfterCheck();
         try {
@@ -211,7 +211,8 @@ public class NoWhitespaceAfterCheckTest
             fail("no intended exception thrown");
         }
         catch (IllegalStateException ex) {
-            assertEquals("unexpected ast syntaximport[0x-1]", ex.getMessage());
+            assertEquals("Invalid exception message",
+                "unexpected ast syntax import[0x-1]", ex.getMessage());
         }
     }
 

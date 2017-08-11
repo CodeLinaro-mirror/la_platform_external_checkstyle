@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -70,7 +70,7 @@ public class IllegalInstantiationCheck
      */
     public static final String MSG_KEY = "instantiation.avoid";
 
-    /** {@link java.lang} package as string */
+    /** {@link java.lang} package as string. */
     private static final String JAVA_LANG = "java.lang.";
 
     /** The imports for the file. */
@@ -203,10 +203,10 @@ public class IllegalInstantiationCheck
             // ast != "new Boolean[]"
             final FullIdent typeIdent = FullIdent.createFullIdent(typeNameAst);
             final String typeName = typeIdent.getText();
-            final int lineNo = newTokenAst.getLineNo();
-            final int colNo = newTokenAst.getColumnNo();
             final String fqClassName = getIllegalInstantiation(typeName);
             if (fqClassName != null) {
+                final int lineNo = newTokenAst.getLineNo();
+                final int colNo = newTokenAst.getColumnNo();
                 log(lineNo, colNo, MSG_KEY, fqClassName);
             }
         }
@@ -255,7 +255,6 @@ public class IllegalInstantiationCheck
      * Check import statements.
      * @param className name of the class
      * @return value of illegal instantiated type
-     * @noinspection StringContatenationInLoop
      */
     private String checkImportStatements(String className) {
         String illegalType = null;

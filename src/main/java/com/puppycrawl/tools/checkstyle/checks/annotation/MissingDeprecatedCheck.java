@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -199,33 +199,28 @@ public final class MissingDeprecatedCheck extends AbstractCheck {
      * @return true if contains the tag
      */
     private boolean containsJavadocTag(final TextBlock javadoc) {
-        if (javadoc == null) {
-            return false;
-        }
-
-        final String[] lines = javadoc.getText();
-
         boolean found = false;
+        if (javadoc != null) {
+            final String[] lines = javadoc.getText();
+            int currentLine = javadoc.getStartLineNo() - 1;
 
-        int currentLine = javadoc.getStartLineNo() - 1;
+            for (int i = 0; i < lines.length; i++) {
+                currentLine++;
+                final String line = lines[i];
 
-        for (int i = 0; i < lines.length; i++) {
-            currentLine++;
-            final String line = lines[i];
+                final Matcher javadocNoArgMatcher = MATCH_DEPRECATED.matcher(line);
+                final Matcher noArgMultilineStart = MATCH_DEPRECATED_MULTILINE_START.matcher(line);
 
-            final Matcher javadocNoArgMatcher =
-                MATCH_DEPRECATED.matcher(line);
-            final Matcher noArgMultilineStart = MATCH_DEPRECATED_MULTILINE_START.matcher(line);
-
-            if (javadocNoArgMatcher.find()) {
-                if (found) {
-                    log(currentLine, MSG_KEY_JAVADOC_DUPLICATE_TAG,
-                        JavadocTagInfo.DEPRECATED.getText());
+                if (javadocNoArgMatcher.find()) {
+                    if (found) {
+                        log(currentLine, MSG_KEY_JAVADOC_DUPLICATE_TAG,
+                                JavadocTagInfo.DEPRECATED.getText());
+                    }
+                    found = true;
                 }
-                found = true;
-            }
-            else if (noArgMultilineStart.find()) {
-                found = checkTagAtTheRestOfComment(lines, found, currentLine, i);
+                else if (noArgMultilineStart.find()) {
+                    found = checkTagAtTheRestOfComment(lines, found, currentLine, i);
+                }
             }
         }
         return found;
@@ -246,8 +241,8 @@ public final class MissingDeprecatedCheck extends AbstractCheck {
             int currentLine, int index) {
 
         boolean found = false;
-        for (int reindex = index + 1;
-            reindex < lines.length;) {
+        int reindex = index + 1;
+        while (reindex < lines.length) {
             final Matcher multilineCont = MATCH_DEPRECATED_MULTILINE_CONT.matcher(lines[reindex]);
 
             if (multilineCont.find()) {

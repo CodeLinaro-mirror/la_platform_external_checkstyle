@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -27,19 +27,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.junit.Before;
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
-public class LeftCurlyCheckTest extends BaseCheckTestSupport {
+public class LeftCurlyCheckTest extends AbstractModuleTestSupport {
     private DefaultConfiguration checkConfig;
 
     @Before
@@ -48,15 +45,8 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
     }
 
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "blocks" + File.separator + filename);
-    }
-
-    @Override
-    protected String getNonCompilablePath(String filename) throws IOException {
-        return super.getNonCompilablePath("checks" + File.separator
-                + "blocks" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/blocks/leftcurly";
     }
 
     /* Additional test for jacoco, since valueOf()
@@ -66,13 +56,14 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
     @Test
     public void testLeftCurlyOptionValueOf() {
         final LeftCurlyOption option = LeftCurlyOption.valueOf("NL");
-        assertEquals(LeftCurlyOption.NL, option);
+        assertEquals("Invalid valueOf result", LeftCurlyOption.NL, option);
     }
 
     @Test
     public void testGetRequiredTokens() {
         final LeftCurlyCheck checkObj = new LeftCurlyCheck();
-        assertArrayEquals(CommonUtils.EMPTY_INT_ARRAY, checkObj.getRequiredTokens());
+        assertArrayEquals("LeftCurlyCheck#getRequiredTockens should return empty array by default",
+            CommonUtils.EMPTY_INT_ARRAY, checkObj.getRequiredTokens());
 
     }
 
@@ -85,7 +76,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             "18:5: " + getCheckMessage(MSG_KEY_LINE_PREVIOUS, "{", 5),
             "22:5: " + getCheckMessage(MSG_KEY_LINE_PREVIOUS, "{", 5),
         };
-        verify(checkConfig, getPath("InputScopeInnerInterfaces.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyDefault.java"), expected);
     }
 
     @Test
@@ -99,7 +90,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             "45:12: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 12),
             "50:18: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 18),
         };
-        verify(checkConfig, getPath("InputScopeInnerInterfaces.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyDefault.java"), expected);
     }
 
     @Test
@@ -118,7 +109,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             "45:12: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 12),
             "50:18: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 18),
         };
-        verify(checkConfig, getPath("InputScopeInnerInterfaces.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyDefault.java"), expected);
     }
 
     @Test
@@ -144,7 +135,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void testNL2() throws Exception {
+    public void testNewline2() throws Exception {
         checkConfig.addAttribute("option", LeftCurlyOption.NL.toString());
         final String[] expected = {
             "14:39: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 39),
@@ -189,11 +180,11 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             "157:1: " + getCheckMessage(MSG_KEY_LINE_PREVIOUS, "{", 1),
             "164:5: " + getCheckMessage(MSG_KEY_LINE_PREVIOUS, "{", 5),
         };
-        verify(checkConfig, getPath("InputLeftCurlyOther.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyDefault3.java"), expected);
     }
 
     @Test
-    public void testNL3() throws Exception {
+    public void testNewline3() throws Exception {
         checkConfig.addAttribute("option", LeftCurlyOption.NL.toString());
         final String[] expected = {
             "26:33: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 33),
@@ -203,7 +194,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             "158:12: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 12),
             "165:16: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 16),
         };
-        verify(checkConfig, getPath("InputLeftCurlyOther.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyDefault3.java"), expected);
     }
 
     @Test
@@ -217,7 +208,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             "69:5: " + getCheckMessage(MSG_KEY_LINE_PREVIOUS, "{", 5),
             "105:5: " + getCheckMessage(MSG_KEY_LINE_PREVIOUS, "{", 5),
         };
-        verify(checkConfig, getPath("InputBraces.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyMissingBraces.java"), expected);
     }
 
     @Test
@@ -275,7 +266,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
         checkConfig.addAttribute("option", LeftCurlyOption.EOL.toString());
         checkConfig.addAttribute("ignoreEnums", "true");
         final String[] expectedWhileTrue = CommonUtils.EMPTY_STRING_ARRAY;
-        verify(checkConfig, getPath("InputLeftCurlyEnums.java"), expectedWhileTrue);
+        verify(checkConfig, getPath("InputLeftCurlyIgnoreEnums.java"), expectedWhileTrue);
     }
 
     @Test
@@ -285,7 +276,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
         final String[] expectedWhileFalse = {
             "4:17: " + getCheckMessage(MSG_KEY_LINE_BREAK_AFTER, "{", 17),
         };
-        verify(checkConfig, getPath("InputLeftCurlyEnums.java"), expectedWhileFalse);
+        verify(checkConfig, getPath("InputLeftCurlyIgnoreEnums.java"), expectedWhileFalse);
     }
 
     @Test
@@ -335,7 +326,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             TokenTypes.STATIC_INIT,
             TokenTypes.OBJBLOCK,
             TokenTypes.LAMBDA, };
-        assertArrayEquals(expected, actual);
+        assertArrayEquals("Default acceptable tokens are invalid", expected, actual);
     }
 
     @Test
@@ -343,7 +334,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
         checkConfig.addAttribute("option", LeftCurlyOption.EOL.toString());
         checkConfig.addAttribute("maxLineLength", "100");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-        verify(checkConfig, getPath("InputLeftCurlyAllInOneLine.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyFirstLine.java"), expected);
     }
 
     @Test
@@ -360,7 +351,7 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
             "67:12: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 12),
             "72:18: " + getCheckMessage(MSG_KEY_LINE_NEW, "{", 18),
         };
-        verify(checkConfig, getPath("InputScopeInnerInterfaces2.java"), expected);
+        verify(checkConfig, getPath("InputLeftCurlyCoverageIncrease.java"), expected);
     }
 
     @Test
@@ -370,13 +361,16 @@ public class LeftCurlyCheckTest extends BaseCheckTestSupport {
         try {
             final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
-            verify(checkConfig, getPath("InputScopeInnerInterfaces.java"), expected);
+            verify(checkConfig, getPath("InputLeftCurlyDefault.java"), expected);
             fail("exception expected");
         }
         catch (CheckstyleException ex) {
-            assertTrue(ex.getMessage().startsWith(
-                    "cannot initialize module com.puppycrawl.tools.checkstyle.TreeWalker - "
-                            + "Cannot set property 'option' to 'invalid_option' in module"));
+            final String messageStart =
+                "cannot initialize module com.puppycrawl.tools.checkstyle.TreeWalker - "
+                    + "Cannot set property 'option' to 'invalid_option' in module";
+
+            assertTrue("Invalid exception message, should start with: " + messageStart,
+                ex.getMessage().startsWith(messageStart));
         }
     }
 }

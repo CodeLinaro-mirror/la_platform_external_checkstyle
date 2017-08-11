@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -19,10 +19,13 @@
 
 package com.puppycrawl.tools.checkstyle;
 
+import static com.puppycrawl.tools.checkstyle.Checker.EXCEPTION_MSG;
 import static org.hamcrest.CoreMatchers.instanceOf;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -33,8 +36,12 @@ import java.io.FileInputStream;
 import java.io.IOError;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -46,17 +53,23 @@ import java.util.TreeSet;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.mockito.internal.util.reflection.Whitebox;
 import org.powermock.api.mockito.PowerMockito;
 
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
 import com.puppycrawl.tools.checkstyle.api.AuditEvent;
+import com.puppycrawl.tools.checkstyle.api.AuditListener;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
+import com.puppycrawl.tools.checkstyle.api.Context;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.ExternalResourceHolder;
+import com.puppycrawl.tools.checkstyle.api.FileText;
 import com.puppycrawl.tools.checkstyle.api.Filter;
+import com.puppycrawl.tools.checkstyle.api.FilterSet;
 import com.puppycrawl.tools.checkstyle.api.LocalizedMessage;
+import com.puppycrawl.tools.checkstyle.api.MessageDispatcher;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.checks.TranslationCheck;
 import com.puppycrawl.tools.checkstyle.checks.coding.HiddenFieldCheck;
@@ -67,14 +80,6 @@ public class CheckerTest extends BaseCheckTestSupport {
 
     @Rule
     public final TemporaryFolder temporaryFolder = new TemporaryFolder();
-
-    private static Method getAcceptFileStarted() throws NoSuchMethodException {
-        final Class<Checker> checkerClass = Checker.class;
-        final Method acceptFileStarted = checkerClass.getDeclaredMethod("acceptFileStarted",
-                String.class);
-        acceptFileStarted.setAccessible(true);
-        return acceptFileStarted;
-    }
 
     private static Method getFireAuditFinished() throws NoSuchMethodException {
         final Class<Checker> checkerClass = Checker.class;
@@ -97,16 +102,13 @@ public class CheckerTest extends BaseCheckTestSupport {
         checker.addListener(auditAdapter);
         final DebugFilter filter = new DebugFilter();
         checker.addFilter(filter);
+        final TestBeforeExecutionFileFilter fileFilter = new TestBeforeExecutionFileFilter();
+        checker.addBeforeExecutionFileFilter(fileFilter);
 
         // should remove al listeners and filters
         checker.destroy();
 
-        // Let's try fire some events
-        getFireAuditStartedMethod().invoke(checker);
-        getFireAuditFinished().invoke(checker);
-        checker.fireFileStarted("Some File Name");
-        checker.fireFileFinished("Some File Name");
-
+        checker.process(Collections.singletonList(new File("Some File Name")));
         final SortedSet<LocalizedMessage> messages = new TreeSet<>();
         messages.add(new LocalizedMessage(0, 0, "a Bundle", "message.key",
                 new Object[] {"arg"}, null, getClass(), null));
@@ -114,6 +116,7 @@ public class CheckerTest extends BaseCheckTestSupport {
 
         assertFalse("Checker.destroy() doesn't remove listeners.", auditAdapter.wasCalled());
         assertFalse("Checker.destroy() doesn't remove filters.", filter.wasCalled());
+        assertFalse("Checker.destroy() doesn't remove file filters.", fileFilter.wasCalled());
     }
 
     @Test
@@ -197,7 +200,7 @@ public class CheckerTest extends BaseCheckTestSupport {
         checker.addBeforeExecutionFileFilter(filter);
 
         filter.resetFilter();
-        getAcceptFileStarted().invoke(checker, "Test.java");
+        checker.process(Collections.singletonList(new File("dummy.java")));
         assertTrue("Checker.acceptFileStarted() doesn't call filter", filter.wasCalled());
     }
 
@@ -211,7 +214,7 @@ public class CheckerTest extends BaseCheckTestSupport {
         checker.removeBeforeExecutionFileFilter(filter);
 
         f2.resetFilter();
-        getAcceptFileStarted().invoke(checker, "Test.java");
+        checker.process(Collections.singletonList(new File("dummy.java")));
         assertTrue("Checker.acceptFileStarted() doesn't call filter", f2.wasCalled());
         assertFalse("Checker.acceptFileStarted() does call removed filter", filter.wasCalled());
     }
@@ -275,9 +278,16 @@ public class CheckerTest extends BaseCheckTestSupport {
 
         // comparing to 1 as there is only one legal file in input
         final int numLegalFiles = 1;
-        assertEquals(numLegalFiles, counter);
-        assertEquals(numLegalFiles, auditAdapter.getNumFilesStarted());
-        assertEquals(numLegalFiles, auditAdapter.getNumFilesFinished());
+        final PropertyCacheFile cache =
+                (PropertyCacheFile) Whitebox.getInternalState(checker, "cache");
+        assertEquals("There were more legal files than expected",
+                numLegalFiles, counter);
+        assertEquals("Audit was started on larger amount of files than expected",
+                numLegalFiles, auditAdapter.getNumFilesStarted());
+        assertEquals("Audit was finished on larger amount of files than expected",
+                numLegalFiles, auditAdapter.getNumFilesFinished());
+        assertNull("Cache shout not contain any file",
+                cache.get(new File("file.java").getCanonicalPath()));
     }
 
     @Test
@@ -303,18 +313,19 @@ public class CheckerTest extends BaseCheckTestSupport {
 
         // comparing to 0 as there is no legal file in input
         final int numLegalFiles = 0;
-        assertEquals(numLegalFiles, counter);
-        assertEquals(numLegalFiles, auditAdapter.getNumFilesStarted());
-        assertEquals(numLegalFiles, auditAdapter.getNumFilesFinished());
+        assertEquals("There were more legal files than expected",
+                numLegalFiles, counter);
+        assertEquals("Audit was started on larger amount of files than expected",
+                numLegalFiles, auditAdapter.getNumFilesStarted());
+        assertEquals("Audit was finished on larger amount of files than expected",
+                numLegalFiles, auditAdapter.getNumFilesFinished());
     }
 
-    @SuppressWarnings("deprecation")
     @Test
     public void testSetters() {
         // all  that is set by reflection, so just make code coverage be happy
         final Checker checker = new Checker();
         checker.setClassLoader(getClass().getClassLoader());
-        checker.setClassloader(getClass().getClassLoader());
         checker.setBasedir("some");
         checker.setSeverity("ignore");
 
@@ -330,7 +341,8 @@ public class CheckerTest extends BaseCheckTestSupport {
             fail("Exception is expected");
         }
         catch (UnsupportedEncodingException ex) {
-            assertEquals("unsupported charset: 'UNKNOWN-CHARSET'", ex.getMessage());
+            assertEquals("Error message is not expected",
+                    "unsupported charset: 'UNKNOWN-CHARSET'", ex.getMessage());
         }
     }
 
@@ -343,28 +355,53 @@ public class CheckerTest extends BaseCheckTestSupport {
             fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
-            assertEquals("if no custom moduleFactory is set, "
-                            + "moduleClassLoader must be specified", ex.getMessage());
+            assertEquals("Error message is not expected",
+                    "if no custom moduleFactory is set, moduleClassLoader must be specified",
+                    ex.getMessage());
         }
     }
 
     @Test
     public void testNoModuleFactory() throws Exception {
         final Checker checker = new Checker();
-        checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
+        final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
 
+        checker.setModuleClassLoader(classLoader);
         checker.finishLocalSetup();
+        final Context actualCtx = (Context) Whitebox.getInternalState(checker, "childContext");
+
+        assertNotNull("Default module factory should be created when it is not specified",
+            actualCtx.get("moduleFactory"));
+        assertEquals("Invalid classLoader", classLoader, actualCtx.get("classLoader"));
     }
 
     @Test
     public void testFinishLocalSetupFullyInitialized() throws Exception {
         final Checker checker = new Checker();
-        checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
+        final ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+        checker.setModuleClassLoader(contextClassLoader);
         final PackageObjectFactory factory = new PackageObjectFactory(
-            new HashSet<>(), Thread.currentThread().getContextClassLoader());
+            new HashSet<>(), contextClassLoader);
         checker.setModuleFactory(factory);
-
+        checker.setBasedir("testBaseDir");
+        checker.setLocaleLanguage("it");
+        checker.setLocaleCountry("IT");
         checker.finishLocalSetup();
+
+        final Context context = (Context) Whitebox.getInternalState(checker, "childContext");
+        assertEquals("Charset was different than expected",
+                System.getProperty("file.encoding", "UTF-8"), context.get("charset"));
+        assertEquals("Was used unsufficient classloader",
+                contextClassLoader, context.get("classLoader"));
+        assertEquals("Severity is set to unexpected value",
+                "error", context.get("severity"));
+        assertEquals("Basedir is set to unexpected value",
+                "testBaseDir", context.get("basedir"));
+
+        final Field sLocale = LocalizedMessage.class.getDeclaredField("sLocale");
+        sLocale.setAccessible(true);
+        final Locale locale = (Locale) sLocale.get(null);
+        assertEquals("Locale is set to unexpected value", Locale.ITALY, locale);
     }
 
     @Test
@@ -380,11 +417,13 @@ public class CheckerTest extends BaseCheckTestSupport {
             fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
-            assertEquals("java.lang.String is not allowed as a child in Checker", ex.getMessage());
+            assertEquals("Error message is not expected",
+                    "java.lang.String is not allowed as a child in Checker", ex.getMessage());
         }
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     public void testSetupChildListener() throws Exception {
         final Checker checker = new Checker();
         final PackageObjectFactory factory = new PackageObjectFactory(
@@ -394,10 +433,16 @@ public class CheckerTest extends BaseCheckTestSupport {
         final Configuration config = new DefaultConfiguration(
             DebugAuditAdapter.class.getCanonicalName());
         checker.setupChild(config);
+
+        final List<AuditListener> listeners =
+            (List<AuditListener>) Whitebox.getInternalState(checker, "listeners");
+        assertTrue("Invalid child listener class",
+            listeners.get(listeners.size() - 1) instanceof DebugAuditAdapter);
+
     }
 
     @Test
-    public void testDestroyCacheWithWrongFileNameLength() throws Exception {
+    public void testDestroyCheckerWithWrongCacheFileNameLength() throws Exception {
         final Checker checker = new Checker();
         final PackageObjectFactory factory = new PackageObjectFactory(
             new HashSet<>(), Thread.currentThread().getContextClassLoader());
@@ -412,12 +457,20 @@ public class CheckerTest extends BaseCheckTestSupport {
             fail("Exception did not happen");
         }
         catch (IllegalStateException ex) {
-            assertTrue(ex.getCause() instanceof IOException);
+            assertTrue("Cause of exception differs from IOException",
+                    ex.getCause() instanceof IOException);
         }
     }
 
+    /**
+     * It is OK to have long test method name here as it describes the test purpose.
+     * @noinspection InstanceMethodNamingConvention
+     */
     @Test
-    public void testCacheFile() throws Exception {
+    public void testCacheAndCheckWhichDoesNotImplementExternalResourceHolderInterface()
+            throws Exception {
+        assertFalse("ExternalResourceHolder has changed his parent",
+                ExternalResourceHolder.class.isAssignableFrom(HiddenFieldCheck.class));
         final DefaultConfiguration checkConfig = createCheckConfig(HiddenFieldCheck.class);
 
         final DefaultConfiguration treeWalkerConfig = createCheckConfig(TreeWalker.class);
@@ -426,7 +479,9 @@ public class CheckerTest extends BaseCheckTestSupport {
         final DefaultConfiguration checkerConfig = new DefaultConfiguration("checkstyleConfig");
         checkerConfig.addAttribute("charset", "UTF-8");
         checkerConfig.addChild(treeWalkerConfig);
-        checkerConfig.addAttribute("cacheFile", temporaryFolder.newFile().getPath());
+
+        final File cacheFile = temporaryFolder.newFile();
+        checkerConfig.addAttribute("cacheFile", cacheFile.getPath());
 
         final Checker checker = new Checker();
         final Locale locale = Locale.ROOT;
@@ -434,56 +489,22 @@ public class CheckerTest extends BaseCheckTestSupport {
         checker.setLocaleLanguage(locale.getLanguage());
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
 
-        final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
+        final File tmpFile = temporaryFolder.newFile("file.java");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
-        verify(checker, pathToEmptyFile, pathToEmptyFile, expected);
+        verify(checker, tmpFile.getPath(), tmpFile.getPath(), expected);
+        final Properties cacheAfterFirstRun = new Properties();
+        cacheAfterFirstRun.load(Files.newBufferedReader(cacheFile.toPath()));
+
         // one more time to reuse cache
-        verify(checker, pathToEmptyFile, pathToEmptyFile, expected);
-    }
+        verify(checker, tmpFile.getPath(), tmpFile.getPath(), expected);
+        final Properties cacheAfterSecondRun = new Properties();
+        cacheAfterSecondRun.load(Files.newBufferedReader(cacheFile.toPath()));
 
-    @Test
-    public void testCacheFileChangeInConfig() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(HiddenFieldCheck.class);
-
-        final DefaultConfiguration treeWalkerConfig = createCheckConfig(TreeWalker.class);
-        treeWalkerConfig.addChild(checkConfig);
-
-        final DefaultConfiguration checkerConfig = new DefaultConfiguration("configuration");
-        checkerConfig.addAttribute("charset", "UTF-8");
-        checkerConfig.addChild(treeWalkerConfig);
-        checkerConfig.addAttribute("cacheFile", temporaryFolder.newFile().getPath());
-
-        final Checker checker = new Checker();
-        final Locale locale = Locale.ROOT;
-        checker.setLocaleCountry(locale.getCountry());
-        checker.setLocaleLanguage(locale.getLanguage());
-        checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
-
-        final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
-        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-
-        verify(checker, pathToEmptyFile, pathToEmptyFile, expected);
-
-        // update Checker config
-        checker.destroy();
-        checker.configure(checkerConfig);
-
-        final Checker otherChecker = new Checker();
-        otherChecker.setLocaleCountry(locale.getCountry());
-        otherChecker.setLocaleLanguage(locale.getLanguage());
-        otherChecker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        otherChecker.configure(checkerConfig);
-        otherChecker.addListener(new BriefUtLogger(stream));
-        // here is diff with previous checker
-        checkerConfig.addAttribute("fileExtensions", "java,javax");
-
-        // one more time on updated config
-        verify(otherChecker, pathToEmptyFile, pathToEmptyFile, expected);
+        assertEquals("Cache from first run differs from second run cache",
+                cacheAfterFirstRun, cacheAfterSecondRun);
     }
 
     @Test
@@ -493,69 +514,124 @@ public class CheckerTest extends BaseCheckTestSupport {
             new HashSet<>(), Thread.currentThread().getContextClassLoader());
         checker.setModuleFactory(factory);
         checker.configure(createCheckConfig(TranslationCheck.class));
-        checker.setCacheFile(temporaryFolder.newFile().getPath());
+
+        final File cacheFile = temporaryFolder.newFile();
+        checker.setCacheFile(cacheFile.getPath());
+
         checker.setupChild(createCheckConfig(TranslationCheck.class));
-        final File file = temporaryFolder.newFile("file.java");
-        final List<File> files = new ArrayList<>();
-        files.add(file);
+        final File tmpFile = temporaryFolder.newFile("file.java");
+        final List<File> files = new ArrayList<>(1);
+        files.add(tmpFile);
         checker.process(files);
+
+        // invoke destroy to persist cache
+        checker.destroy();
+
+        final Properties cache = new Properties();
+        cache.load(Files.newBufferedReader(cacheFile.toPath()));
+
+        // There should 2 objects in cache: processed file (file.java) and checker configuration.
+        final int expectedNumberOfObjectsInCache = 2;
+        assertEquals("Cache has unexpected size",
+                expectedNumberOfObjectsInCache, cache.size());
+
+        final String expectedConfigHash = "B8535A811CA90BE8B7A14D40BCA62B4FC2447B46";
+        assertEquals("Cache has unexpected hash",
+                expectedConfigHash, cache.getProperty(PropertyCacheFile.CONFIG_HASH_KEY));
+
+        assertNotNull("Cache file has null path",
+                cache.getProperty(tmpFile.getPath()));
     }
 
     @Test
     public void testClearExistingCache() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(HiddenFieldCheck.class);
-
-        final DefaultConfiguration treeWalkerConfig = createCheckConfig(TreeWalker.class);
-        treeWalkerConfig.addChild(checkConfig);
-
         final DefaultConfiguration checkerConfig = new DefaultConfiguration("myConfig");
         checkerConfig.addAttribute("charset", "UTF-8");
-        checkerConfig.addChild(treeWalkerConfig);
-        checkerConfig.addAttribute("cacheFile", temporaryFolder.newFile().getPath());
+        final File cacheFile = temporaryFolder.newFile();
+        checkerConfig.addAttribute("cacheFile", cacheFile.getPath());
 
         final Checker checker = new Checker();
-        final Locale locale = Locale.ROOT;
-        checker.setLocaleCountry(locale.getCountry());
-        checker.setLocaleLanguage(locale.getLanguage());
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
+
+        checker.clearCache();
+        // invoke destroy to persist cache
+        checker.destroy();
+
+        final Properties cacheAfterClear = new Properties();
+        cacheAfterClear.load(Files.newBufferedReader(cacheFile.toPath()));
+
+        assertEquals("Cache has unexpected size",
+                1, cacheAfterClear.size());
+        assertNotNull("Cache has null hash",
+                cacheAfterClear.getProperty(PropertyCacheFile.CONFIG_HASH_KEY));
 
         final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
+        // file that should be audited is not in cache
         verify(checker, pathToEmptyFile, pathToEmptyFile, expected);
-        checker.clearCache();
-        // one more time, but file that should be audited is not in cache
-        verify(checker, pathToEmptyFile, pathToEmptyFile, expected);
+        final Properties cacheAfterSecondRun = new Properties();
+        cacheAfterSecondRun.load(Files.newBufferedReader(cacheFile.toPath()));
+
+        assertNotNull("Cache has null path",
+                cacheAfterSecondRun.getProperty(pathToEmptyFile));
+        assertEquals("Cash have changed it hash",
+            cacheAfterClear.getProperty(PropertyCacheFile.CONFIG_HASH_KEY),
+            cacheAfterSecondRun.getProperty(PropertyCacheFile.CONFIG_HASH_KEY)
+        );
+        final int expectedNumberOfObjectsInCacheAfterSecondRun = 2;
+        assertEquals("Cache has changed number of items",
+                expectedNumberOfObjectsInCacheAfterSecondRun, cacheAfterSecondRun.size());
     }
 
     @Test
-    public void testClearNonexistentCache() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(HiddenFieldCheck.class);
-
-        final DefaultConfiguration treeWalkerConfig = createCheckConfig(TreeWalker.class);
-        treeWalkerConfig.addChild(checkConfig);
-
-        final DefaultConfiguration checkerConfig = new DefaultConfiguration("simpleConfig");
+    public void testClearCache() throws Exception {
+        final DefaultConfiguration violationCheck =
+                createCheckConfig(DummyFileSetViolationCheck.class);
+        final DefaultConfiguration checkerConfig = new DefaultConfiguration("myConfig");
         checkerConfig.addAttribute("charset", "UTF-8");
-        checkerConfig.addChild(treeWalkerConfig);
-
+        final File cacheFile = temporaryFolder.newFile();
+        checkerConfig.addAttribute("cacheFile", cacheFile.getPath());
+        checkerConfig.addChild(violationCheck);
         final Checker checker = new Checker();
-        final Locale locale = Locale.ROOT;
-        checker.setLocaleCountry(locale.getCountry());
-        checker.setLocaleLanguage(locale.getLanguage());
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
 
-        final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
-        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-
-        verify(checker, pathToEmptyFile, pathToEmptyFile, expected);
+        checker.process(Collections.singletonList(new File("dummy.java")));
         checker.clearCache();
-        // one more time, but cache does not exist
-        verify(checker, pathToEmptyFile, pathToEmptyFile, expected);
+        // invoke destroy to persist cache
+        final PropertyCacheFile cache =
+                (PropertyCacheFile) Whitebox.getInternalState(checker, "cache");
+        cache.persist();
+
+        final Properties cacheAfterClear = new Properties();
+        cacheAfterClear.load(Files.newBufferedReader(cacheFile.toPath()));
+
+        assertEquals("Cache has unexpected size",
+                1, cacheAfterClear.size());
+    }
+
+    @Test
+    public void setFileExtension() {
+        final Checker checker = new Checker();
+        checker.setFileExtensions(".test1", "test2");
+        final String[] actual =
+                (String[]) Whitebox.getInternalState(checker, "fileExtensions");
+        assertArrayEquals("Extensions are not expected",
+                new String[] {".test1", ".test2"}, actual);
+    }
+
+    @Test
+    public void testClearCacheWhenCacheFileIsNotSet() {
+        // The idea of the test is to check that when cache file is not set,
+        // the invocation of clearCache method does not throw an exception.
+        final Checker checker = new Checker();
+        checker.clearCache();
+        assertNull("If cache file is not set the cache should default to null",
+            Whitebox.getInternalState(checker, "cache"));
     }
 
     @Test
@@ -564,7 +640,7 @@ public class CheckerTest extends BaseCheckTestSupport {
         // An Error indicates serious problems that a reasonable application should not try to
         // catch, but due to issue https://github.com/checkstyle/checkstyle/issues/2285
         // we catch errors in 'processFiles' method. Most such errors are abnormal conditions,
-        // that is why we use PowerMockito to reproduse them.
+        // that is why we use PowerMockito to reproduce them.
         final File mock = PowerMockito.mock(File.class);
         // Assume that I/O error is happened when we try to invoke 'lastModified()' method.
         final String errorMessage = "Java Virtual Machine is broken"
@@ -580,89 +656,73 @@ public class CheckerTest extends BaseCheckTestSupport {
         }
         // -@cs[IllegalCatchExtended] Testing for catch Error is part of 100% coverage.
         catch (Error error) {
-            assertThat(error.getCause(), instanceOf(IOError.class));
-            assertThat(error.getCause().getCause(), instanceOf(InternalError.class));
-            assertEquals(errorMessage, error.getCause().getCause().getMessage());
+            assertThat("Error cause differs from IOError",
+                    error.getCause(), instanceOf(IOError.class));
+            assertThat("Error cause is not InternalError",
+                    error.getCause().getCause(), instanceOf(InternalError.class));
+            assertEquals("Error message is not expected",
+                    errorMessage, error.getCause().getCause().getMessage());
         }
     }
 
+    /**
+     * It is OK to have long test method name here as it describes the test purpose.
+     * @noinspection InstanceMethodNamingConvention
+     */
     @Test
-    public void testExternalConfigurationResourceDoesNotExist() throws Exception {
-        final Checker mockChecker = createMockCheckerWithCacheForModule(DummyFileSetCheck.class);
-
-        final String pathToEmptyFile = temporaryFolder.newFile("EmptyFile.java").getPath();
-        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-
-        // We invoke 'verify' twice to invalidate cache
-        // and have two identical exceptions which happen on the same line between runs
-        final int numberOfRuns = 2;
-        for (int i = 0; i < numberOfRuns; i++) {
-            verify(mockChecker, pathToEmptyFile, expected);
-        }
-    }
-
-    @Test
-    public void testInvalidateCacheDueToDifferentExceptionsBetweenRuns() throws Exception {
-        final Checker mockChecker = createMockCheckerWithCacheForModule(DummyFileSetCheck.class);
-
-        final String pathToEmptyFile = temporaryFolder.newFile("TestFile.java").getPath();
-        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-
-        verify(mockChecker, pathToEmptyFile, expected);
-        // Once again to invalidate cache because in the second run exception will happen
-        // on different line
-        verify(mockChecker, pathToEmptyFile, expected);
-    }
-
-    @Test
-    public void testMultipleConfigs() throws Exception {
-        final DefaultConfiguration headerCheckConfig =
-            createCheckConfig(MockMissingExternalResourcesFileSetCheck.class);
-
-        final DefaultConfiguration dummyFileSetCheckConfig =
-            createCheckConfig(DummyFileSetCheck.class);
-
-        final DefaultConfiguration checkerConfig = new DefaultConfiguration("checkstyle_checks");
-        checkerConfig.addAttribute("cacheFile", temporaryFolder.newFile().getPath());
-        checkerConfig.addChild(headerCheckConfig);
-        checkerConfig.addChild(dummyFileSetCheckConfig);
-
-        final Checker checker = new Checker();
-        checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
-
-        final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
-        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-
-        verify(checker, pathToEmptyFile, expected);
-        // Once again to invalidate cache because in the second run IOException will happen
-        // on different line for DummyFileSetCheck and it will change the content
-        verify(checker, pathToEmptyFile, expected);
-    }
-
-    @Test
-    public void testFilterWhichDoesNotImplementExternalResourceHolderInterface() throws Exception {
+    public void testCacheAndFilterWhichDoesNotImplementExternalResourceHolderInterface()
+            throws Exception {
+        assertFalse("ExternalResourceHolder has changed its parent",
+                ExternalResourceHolder.class.isAssignableFrom(DummyFilter.class));
         final DefaultConfiguration filterConfig = createCheckConfig(DummyFilter.class);
 
         final DefaultConfiguration checkerConfig = new DefaultConfiguration("checkstyle_checks");
         checkerConfig.addChild(filterConfig);
-        checkerConfig.addAttribute("cacheFile", temporaryFolder.newFile().getPath());
+        final File cacheFile = temporaryFolder.newFile();
+        checkerConfig.addAttribute("cacheFile", cacheFile.getPath());
 
         final Checker checker = new Checker();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
 
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
+
         verify(checker, pathToEmptyFile, expected);
+        final Properties cacheAfterFirstRun = new Properties();
+        cacheAfterFirstRun.load(Files.newBufferedReader(cacheFile.toPath()));
+
         // One more time to use cache.
         verify(checker, pathToEmptyFile, expected);
+        final Properties cacheAfterSecondRun = new Properties();
+        cacheAfterSecondRun.load(Files.newBufferedReader(cacheFile.toPath()));
+
+        assertEquals(
+                "Cache file has changed its path",
+            cacheAfterFirstRun.getProperty(pathToEmptyFile),
+            cacheAfterSecondRun.getProperty(pathToEmptyFile)
+        );
+        assertEquals(
+                "Cache has changed its hash",
+            cacheAfterFirstRun.getProperty(PropertyCacheFile.CONFIG_HASH_KEY),
+            cacheAfterSecondRun.getProperty(PropertyCacheFile.CONFIG_HASH_KEY)
+        );
+        final int expectedNumberOfObjectsInCache = 2;
+        assertEquals("Number of items in cache differs from expected",
+                expectedNumberOfObjectsInCache, cacheAfterFirstRun.size());
+        assertEquals("Number of items in cache differs from expected",
+                expectedNumberOfObjectsInCache, cacheAfterSecondRun.size());
     }
 
+    /**
+     * It is OK to have long test method name here as it describes the test purpose.
+     * @noinspection InstanceMethodNamingConvention
+     */
+    // -@cs[ExecutableStatementCount] This test needs to verify many things.
     @Test
-    public void testCheckAddsNewResourceLocationButKeepsSameCheckerInstance() throws Exception {
+    public void testCacheAndCheckWhichAddsNewResourceLocationButKeepsSameCheckerInstance()
+            throws Exception {
 
         // Use case (https://github.com/checkstyle/checkstyle/pull/3092#issuecomment-218162436):
         // Imagine that cache exists in a file. New version of Checkstyle appear.
@@ -671,28 +731,65 @@ public class CheckerTest extends BaseCheckTestSupport {
         // Cache should not be reused.
 
         final DynamicalResourceHolderCheck check = new DynamicalResourceHolderCheck();
-        check.setFirstExternalResourceLocation(getPath("checks" + File.separator
-            + "imports" + File.separator + "import-control_one.xml"));
+        final String firstExternalResourceLocation = getPath("InputImportControlOne.xml");
+        final String firstExternalResourceKey = PropertyCacheFile.EXTERNAL_RESOURCE_KEY_PREFIX
+                + firstExternalResourceLocation;
+        check.setFirstExternalResourceLocation(firstExternalResourceLocation);
 
         final DefaultConfiguration checkerConfig = new DefaultConfiguration("checkstyle_checks");
-        checkerConfig.addAttribute("cacheFile", temporaryFolder.newFile().getPath());
+        final File cacheFile = temporaryFolder.newFile();
+        checkerConfig.addAttribute("cacheFile", cacheFile.getPath());
 
         final Checker checker = new Checker();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.addFileSetCheck(check);
+        checker.addFilter(new DummyFilterSet());
         checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
 
         final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
         verify(checker, pathToEmptyFile, expected);
+        final Properties cacheAfterFirstRun = new Properties();
+        cacheAfterFirstRun.load(Files.newBufferedReader(cacheFile.toPath()));
+
+        final int expectedNumberOfObjectsInCacheAfterFirstRun = 4;
+        assertEquals("Number of items in cache differs from expected",
+                expectedNumberOfObjectsInCacheAfterFirstRun, cacheAfterFirstRun.size());
 
         // Change a list of external resources which are used by the check
-        check.setSecondExternalResourceLocation("checks" + File.separator
-            + "imports" + File.separator + "import-control_one-re.xml");
+        final String secondExternalResourceLocation = "InputImportControlOneRegExp.xml";
+        final String secondExternalResourceKey = PropertyCacheFile.EXTERNAL_RESOURCE_KEY_PREFIX
+                + secondExternalResourceLocation;
+        check.setSecondExternalResourceLocation(secondExternalResourceLocation);
 
         verify(checker, pathToEmptyFile, expected);
+        final Properties cacheAfterSecondRun = new Properties();
+        cacheAfterSecondRun.load(Files.newBufferedReader(cacheFile.toPath()));
+
+        assertEquals("Cache file has changed its path",
+            cacheAfterFirstRun.getProperty(pathToEmptyFile),
+            cacheAfterSecondRun.getProperty(pathToEmptyFile)
+        );
+        assertEquals(
+                "Cache has changed its hash",
+            cacheAfterFirstRun.getProperty(PropertyCacheFile.CONFIG_HASH_KEY),
+            cacheAfterSecondRun.getProperty(PropertyCacheFile.CONFIG_HASH_KEY)
+        );
+        assertEquals("Cache has changed its resource key",
+            cacheAfterFirstRun.getProperty(firstExternalResourceKey),
+            cacheAfterSecondRun.getProperty(firstExternalResourceKey)
+        );
+        assertNotNull("Cache has null as a resource key",
+                cacheAfterFirstRun.getProperty(firstExternalResourceKey));
+        final int expectedNumberOfObjectsInCacheAfterSecondRun = 4;
+        assertEquals("Number of items in cache differs from expected",
+                expectedNumberOfObjectsInCacheAfterSecondRun, cacheAfterSecondRun.size());
+        assertNull("Cache has not null as a resource key",
+                cacheAfterFirstRun.getProperty(secondExternalResourceKey));
+        assertNotNull("Cache has null as a resource key",
+                cacheAfterSecondRun.getProperty(secondExternalResourceKey));
     }
 
     @Test
@@ -712,7 +809,7 @@ public class CheckerTest extends BaseCheckTestSupport {
         final Checker checker = new Checker();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
 
         final String filePath = getPath("api/InputClearDetailAstLazyLoadCache.java");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
@@ -735,7 +832,7 @@ public class CheckerTest extends BaseCheckTestSupport {
 
         final Checker checker = new Checker();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
         checker.configure(defaultConfig);
 
         final String fileViolationPath = temporaryFolder.newFile("ViolationFile.java").getPath();
@@ -768,30 +865,144 @@ public class CheckerTest extends BaseCheckTestSupport {
         final Checker checker = new Checker();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
         checker.configure(checkerConfig);
-        checker.addListener(new BriefUtLogger(stream));
+        checker.addListener(getBriefUtLogger());
 
         final String filePath = getPath("InputMain.java");
         final String[] expected = {
-            "0: Got an exception - java.lang.IndexOutOfBoundsException: test",
+            "0: " + getCheckMessage(EXCEPTION_MSG, "java.lang.IndexOutOfBoundsException: test"),
         };
 
         verify(checker, filePath, filePath, expected);
     }
 
-    private Checker createMockCheckerWithCacheForModule(
-        Class<? extends ExternalResourceHolder> mockClass) throws IOException, CheckstyleException {
-
-        final DefaultConfiguration mockConfig = createCheckConfig(mockClass);
-
-        final DefaultConfiguration defaultConfig = new DefaultConfiguration("defaultConfiguration");
-        defaultConfig.addAttribute("cacheFile", temporaryFolder.newFile().getPath());
-        defaultConfig.addChild(mockConfig);
-
+    @Test
+    public void testCheckerProcessCallAllNeededMethodsOfFileSets() throws Exception {
+        final DummyFileSet fileSet = new DummyFileSet();
         final Checker checker = new Checker();
+        checker.addFileSetCheck(fileSet);
+        checker.process(Collections.singletonList(new File("dummy.java")));
+        final List<String> expected =
+            Arrays.asList("beginProcessing", "finishProcessing", "destroy");
+        assertArrayEquals("Method calls were not expected",
+                expected.toArray(), fileSet.getMethodCalls().toArray());
+    }
+
+    @Test
+    public void testSetFileSetCheckSetsMessageDispatcher() throws Exception {
+        final DummyFileSet fileSet = new DummyFileSet();
+        final Checker checker = new Checker();
+        checker.addFileSetCheck(fileSet);
+        assertEquals("Message dispatcher was not expected",
+                checker, fileSet.getInternalMessageDispatcher());
+    }
+
+    @Test
+    public void testAddAuditListenerAsChild() throws Exception {
+        final Checker checker = new Checker();
+        final DebugAuditAdapter auditAdapter = new DebugAuditAdapter();
+        final PackageObjectFactory factory = new PackageObjectFactory(
+                new HashSet<>(), Thread.currentThread().getContextClassLoader()) {
+            @Override
+            public Object createModule(String name) throws CheckstyleException {
+                Object adapter = auditAdapter;
+                if (!name.equals(DebugAuditAdapter.class.getName())) {
+                    adapter = super.createModule(name);
+                }
+                return adapter;
+            }
+        };
+        checker.setModuleFactory(factory);
+        checker.setupChild(createCheckConfig(DebugAuditAdapter.class));
+        // Let's try fire some events
+        checker.process(Collections.singletonList(new File("dummy.java")));
+        assertTrue("Checker.fireAuditStarted() doesn't call listener", auditAdapter.wasCalled());
+    }
+
+    @Test
+    public void testAddBeforeExecutionFileFilterAsChild() throws Exception {
+        final Checker checker = new Checker();
+        final TestBeforeExecutionFileFilter fileFilter = new TestBeforeExecutionFileFilter();
+        final PackageObjectFactory factory = new PackageObjectFactory(
+                new HashSet<>(), Thread.currentThread().getContextClassLoader()) {
+            @Override
+            public Object createModule(String name) throws CheckstyleException {
+                Object filter = fileFilter;
+                if (!name.equals(TestBeforeExecutionFileFilter.class.getName())) {
+                    filter = super.createModule(name);
+                }
+                return filter;
+            }
+        };
+        checker.setModuleFactory(factory);
+        checker.setupChild(createCheckConfig(TestBeforeExecutionFileFilter.class));
+        checker.process(Collections.singletonList(new File("dummy.java")));
+        assertTrue("Checker.acceptFileStarted() doesn't call listener", fileFilter.wasCalled());
+    }
+
+    @Test
+    public void testFileSetCheckInitWhenAddedAsChild() throws Exception {
+        final Checker checker = new Checker();
+        final DummyFileSet fileSet = new DummyFileSet();
+        final PackageObjectFactory factory = new PackageObjectFactory(
+                new HashSet<>(), Thread.currentThread().getContextClassLoader()) {
+            @Override
+            public Object createModule(String name) throws CheckstyleException {
+                Object check = fileSet;
+                if (!name.equals(DummyFileSet.class.getName())) {
+                    check = super.createModule(name);
+                }
+                return check;
+            }
+        };
+        checker.setModuleFactory(factory);
+        checker.finishLocalSetup();
+        checker.setupChild(createCheckConfig(DummyFileSet.class));
+        assertTrue("FileSetCheck.init() wasn't called", fileSet.isInitCalled());
+    }
+
+    @Test
+    public void testDefaultLoggerClosesItStreams() throws Exception {
+        final Checker checker = new Checker();
+        final CloseAndFlushTestByteArrayOutputStream testInfoOutputStream =
+            new CloseAndFlushTestByteArrayOutputStream();
+        final CloseAndFlushTestByteArrayOutputStream testErrorOutputStream =
+            new CloseAndFlushTestByteArrayOutputStream();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        checker.addListener(new BriefUtLogger(stream));
-        checker.configure(defaultConfig);
-        return checker;
+        checker.addListener(new DefaultLogger(testInfoOutputStream,
+            true, testErrorOutputStream, true));
+
+        final File tmpFile = temporaryFolder.newFile("file.java");
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+
+        verify(checker, tmpFile.getPath(), tmpFile.getPath(), expected);
+
+        assertEquals("Close count was not expected",
+                1, testInfoOutputStream.getCloseCount());
+        assertEquals("Flush count was not expected",
+                3, testInfoOutputStream.getFlushCount());
+        assertEquals("Close count was not expected",
+                1, testErrorOutputStream.getCloseCount());
+        assertEquals("Flush count was not expected",
+                1, testErrorOutputStream.getFlushCount());
+    }
+
+    @Test
+    public void testXmlLoggerClosesItStreams() throws Exception {
+        final Checker checker = new Checker();
+        final CloseAndFlushTestByteArrayOutputStream testInfoOutputStream =
+            new CloseAndFlushTestByteArrayOutputStream();
+        checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
+        checker.addListener(new XMLLogger(testInfoOutputStream, true));
+
+        final File tmpFile = temporaryFolder.newFile("file.java");
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+
+        verify(checker, tmpFile.getPath(), tmpFile.getPath(), expected);
+
+        assertEquals("Close count was not expected",
+                1, testInfoOutputStream.getCloseCount());
+        assertEquals("Flush count was not expected",
+                0, testInfoOutputStream.getFlushCount());
     }
 
     private static class DummyFilter implements Filter {
@@ -802,25 +1013,11 @@ public class CheckerTest extends BaseCheckTestSupport {
         }
     }
 
-    private static class DummyFileSetCheck extends AbstractFileSetCheck
-        implements ExternalResourceHolder {
-
-        @Override
-        protected void processFiltered(File file, List<String> lines) throws CheckstyleException { }
-
-        @Override
-        public Set<String> getExternalResourceLocations() {
-            final Set<String> externalResourceLocation = new HashSet<>(1);
-            externalResourceLocation.add("non_existing_external_resource.xml");
-            return externalResourceLocation;
-        }
-    }
-
     private static class DummyFileSetViolationCheck extends AbstractFileSetCheck
         implements ExternalResourceHolder {
 
         @Override
-        protected void processFiltered(File file, List<String> lines) throws CheckstyleException {
+        protected void processFiltered(File file, FileText fileText) throws CheckstyleException {
             log(0, "test");
         }
 
@@ -832,17 +1029,13 @@ public class CheckerTest extends BaseCheckTestSupport {
         }
     }
 
-    private static class MockMissingExternalResourcesFileSetCheck extends AbstractFileSetCheck
-        implements ExternalResourceHolder {
-
-        @Override
-        protected void processFiltered(File file, List<String> lines) throws CheckstyleException { }
+    private static class DummyFilterSet extends FilterSet implements ExternalResourceHolder {
 
         @Override
         public Set<String> getExternalResourceLocations() {
-            final Set<String> externalResourceLocation = new HashSet<>(1);
-            externalResourceLocation.add("missing_external_resource.xml");
-            return externalResourceLocation;
+            final Set<String> strings = new HashSet<>();
+            strings.add("test");
+            return strings;
         }
     }
 
@@ -861,7 +1054,7 @@ public class CheckerTest extends BaseCheckTestSupport {
         }
 
         @Override
-        protected void processFiltered(File file, List<String> lines) throws CheckstyleException {
+        protected void processFiltered(File file, FileText fileText) throws CheckstyleException {
             // there is no need in implementation of the method
         }
 
@@ -1004,6 +1197,54 @@ public class CheckerTest extends BaseCheckTestSupport {
         @Override
         public void visitToken(DetailAST ast) {
             throw new IndexOutOfBoundsException("test");
+        }
+    }
+
+    private static class DummyFileSet extends AbstractFileSetCheck {
+
+        private final List<String> methodCalls = new ArrayList<>();
+
+        private boolean initCalled;
+
+        @Override
+        public void init() {
+            super.init();
+            initCalled = true;
+        }
+
+        @Override
+        public void beginProcessing(String charset) {
+            methodCalls.add("beginProcessing");
+            super.beginProcessing(charset);
+        }
+
+        @Override
+        public void finishProcessing() {
+            methodCalls.add("finishProcessing");
+            super.finishProcessing();
+        }
+
+        @Override
+        protected void processFiltered(File file, FileText fileText) throws CheckstyleException {
+            methodCalls.add("processFiltered");
+        }
+
+        @Override
+        public void destroy() {
+            methodCalls.add("destroy");
+            super.destroy();
+        }
+
+        public List<String> getMethodCalls() {
+            return Collections.unmodifiableList(methodCalls);
+        }
+
+        public boolean isInitCalled() {
+            return initCalled;
+        }
+
+        public MessageDispatcher getInternalMessageDispatcher() {
+            return getMessageDispatcher();
         }
     }
 }

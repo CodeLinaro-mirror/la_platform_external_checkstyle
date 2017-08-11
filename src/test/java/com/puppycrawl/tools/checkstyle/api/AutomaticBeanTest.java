@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -28,7 +28,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 
 import org.apache.commons.beanutils.ConversionException;
+import org.apache.commons.beanutils.ConvertUtilsBean;
+import org.apache.commons.beanutils.Converter;
 import org.junit.Test;
+import org.powermock.reflect.Whitebox;
 
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.DefaultContext;
@@ -83,7 +86,9 @@ public class AutomaticBeanTest {
             fail("expecting checkstyle exception");
         }
         catch (CheckstyleException ex) {
-            assertEquals("expected exception", "childConf is not allowed as a child in parentConf",
+            assertEquals("expected exception", "childConf is not allowed as a "
+                            + "child in parentConf. Please review 'Parent Module' section "
+                            + "for this Check in web documentation if Check is standard.",
                     ex.getMessage());
         }
     }
@@ -129,6 +134,29 @@ public class AutomaticBeanTest {
         }
         catch (IllegalStateException ex) {
             assertEquals("null,wrongVal,0,someValue", ex.getMessage());
+        }
+    }
+
+    @Test
+    public void testRegisterIntegralTypes() throws Exception {
+        final ConvertUtilsBeanStub convertUtilsBean = new ConvertUtilsBeanStub();
+        Whitebox.invokeMethod(AutomaticBean.class, "registerIntegralTypes", convertUtilsBean);
+        assertEquals("Number of converters registered differs from expected",
+                81, convertUtilsBean.getRegisterCount());
+    }
+
+    private static class ConvertUtilsBeanStub extends ConvertUtilsBean {
+
+        private int registerCount;
+
+        @Override
+        public void register(Converter converter, Class<?> clazz) {
+            super.register(converter, clazz);
+            registerCount++;
+        }
+
+        public int getRegisterCount() {
+            return registerCount;
         }
     }
 

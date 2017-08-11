@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -21,25 +21,23 @@ package com.puppycrawl.tools.checkstyle.checks.metrics;
 
 import static com.puppycrawl.tools.checkstyle.checks.metrics.ClassDataAbstractionCouplingCheck.MSG_KEY;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-
-import java.io.File;
-import java.io.IOException;
 
 import org.junit.Test;
 
 import antlr.CommonHiddenStreamToken;
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
+import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
-public class ClassDataAbstractionCouplingCheckTest extends BaseCheckTestSupport {
+public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSupport {
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "metrics" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/metrics/classdataabstractioncoupling";
     }
 
     @Test
@@ -56,7 +54,88 @@ public class ClassDataAbstractionCouplingCheckTest extends BaseCheckTestSupport 
             "27:1: " + getCheckMessage(MSG_KEY, 2, 0, "[HashMap, HashSet]"),
         };
 
-        verify(checkConfig, getPath("InputClassCoupling.java"), expected);
+        verify(checkConfig, getPath("InputClassDataAbstractionCoupling.java"), expected);
+    }
+
+    @Test
+    public void testExludedPackageDirectPackages() throws Exception {
+        final DefaultConfiguration checkConfig =
+            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+
+        checkConfig.addAttribute("max", "0");
+        checkConfig.addAttribute("excludedPackages",
+            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.c,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.b");
+
+        final String[] expected = {
+            "8:1: " + getCheckMessage(MSG_KEY, 2, 0, "[AAClass, ABClass]"),
+        };
+
+        verify(checkConfig,
+            getPath("InputClassDataAbstractionCouplingExcludedPackagesDirectPackages.java"),
+                expected);
+    }
+
+    @Test
+    public void testExludedPackageCommonPackages() throws Exception {
+        final DefaultConfiguration checkConfig =
+            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+
+        checkConfig.addAttribute("max", "0");
+        checkConfig.addAttribute("excludedPackages",
+            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a");
+
+        final String[] expected = {
+            "8:1: " + getCheckMessage(MSG_KEY, 2, 0, "[AAClass, ABClass]"),
+            "12:5: " + getCheckMessage(MSG_KEY, 2, 0, "[BClass, CClass]"),
+            "18:1: " + getCheckMessage(MSG_KEY, 1, 0, "[CClass]"),
+        };
+        verify(checkConfig,
+            getPath("InputClassDataAbstractionCouplingExcludedPackagesCommonPackage.java"),
+                expected);
+    }
+
+    @Test
+    public void testExludedPackageWithEndingDot() throws Exception {
+        final DefaultConfiguration checkConfig =
+            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+
+        checkConfig.addAttribute("max", "0");
+        checkConfig.addAttribute("excludedPackages",
+            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.");
+
+        try {
+            createChecker(checkConfig);
+            fail("exception expected");
+        }
+        catch (CheckstyleException ex) {
+            final String messageStart =
+                "cannot initialize module com.puppycrawl.tools.checkstyle.TreeWalker - "
+                    + "Cannot set property 'excludedPackages' to "
+                    + "'com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.' in module "
+                    + "com.puppycrawl.tools.checkstyle.checks.metrics."
+                    + "ClassDataAbstractionCouplingCheck";
+
+            assertTrue("Invalid exception message, should start with: " + messageStart,
+                ex.getMessage().startsWith(messageStart));
+        }
+    }
+
+    @Test
+    public void testExludedPackageCommonPackagesAllIgnored() throws Exception {
+        final DefaultConfiguration checkConfig =
+            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+
+        checkConfig.addAttribute("max", "0");
+        checkConfig.addAttribute("excludedPackages",
+            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.aa,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.ab,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.b,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.c");
+
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+        verify(checkConfig,
+            getPath("InputClassDataAbstractionCouplingExcludedPackagesAllIgnored.java"), expected);
     }
 
     @Test
@@ -66,7 +145,7 @@ public class ClassDataAbstractionCouplingCheckTest extends BaseCheckTestSupport 
 
         createChecker(checkConfig);
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-        verify(checkConfig, getPath("InputClassCoupling.java"), expected);
+        verify(checkConfig, getPath("InputClassDataAbstractionCoupling.java"), expected);
     }
 
     @Test
@@ -80,7 +159,43 @@ public class ClassDataAbstractionCouplingCheckTest extends BaseCheckTestSupport 
             fail("exception expected");
         }
         catch (IllegalArgumentException ex) {
-            assertEquals("Unknown type: ctor[0x-1]", ex.getMessage());
+            assertEquals("Invalid exception message",
+                "Unknown type: ctor[0x-1]", ex.getMessage());
         }
+    }
+
+    @Test
+    public void testRegularExpression() throws Exception {
+        final DefaultConfiguration checkConfig =
+                createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+
+        checkConfig.addAttribute("max", "0");
+        checkConfig.addAttribute("excludedClasses", "InnerClass");
+        checkConfig.addAttribute("excludeClassesRegexps", "^Hash.*");
+
+        final String[] expected = {
+            "6:1: " + getCheckMessage(MSG_KEY, 2, 0, "[AnotherInnerClass, int]"),
+            "7:5: " + getCheckMessage(MSG_KEY, 1, 0, "[ArrayList]"),
+        };
+
+        verify(checkConfig, getPath("InputClassDataAbstractionCoupling.java"), expected);
+    }
+
+    @Test
+    public void testEmptyRegularExpression() throws Exception {
+        final DefaultConfiguration checkConfig =
+                createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+
+        checkConfig.addAttribute("max", "0");
+        checkConfig.addAttribute("excludedClasses", "InnerClass");
+        checkConfig.addAttribute("excludeClassesRegexps", "");
+
+        final String[] expected = {
+            "6:1: " + getCheckMessage(MSG_KEY, 4, 0, "[AnotherInnerClass, HashMap, HashSet, int]"),
+            "7:5: " + getCheckMessage(MSG_KEY, 1, 0, "[ArrayList]"),
+            "27:1: " + getCheckMessage(MSG_KEY, 2, 0, "[HashMap, HashSet]"),
+        };
+
+        verify(checkConfig, getPath("InputClassDataAbstractionCoupling.java"), expected);
     }
 }

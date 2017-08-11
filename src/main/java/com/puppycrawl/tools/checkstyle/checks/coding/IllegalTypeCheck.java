@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -236,6 +236,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
                      modifier = modifier.getNextSibling()) {
                 if (memberModifiers.contains(modifier.getType())) {
                     result = true;
+                    break;
                 }
             }
         }
@@ -324,6 +325,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
     }
 
     /**
+     * Returns true if given class name is one of illegal classes or else false.
      * @param className class name to check.
      * @return true if given class name is one of illegal classes
      *         or if it matches to abstract class names pattern.
@@ -399,6 +401,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
     }
 
     /**
+     * Returns true if method has to be checked or false.
      * @param ast method def to check.
      * @return true if we should check this method.
      */

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -217,15 +217,12 @@ public class SuppressWarningsCheck extends AbstractCheck {
      * @return the {@link SuppressWarnings SuppressWarnings} annotation
      */
     private static DetailAST getSuppressWarnings(DetailAST ast) {
-        final DetailAST annotation = AnnotationUtility.getAnnotation(
-            ast, SUPPRESS_WARNINGS);
+        DetailAST annotation = AnnotationUtility.getAnnotation(ast, SUPPRESS_WARNINGS);
 
         if (annotation == null) {
-            return AnnotationUtility.getAnnotation(ast, FQ_SUPPRESS_WARNINGS);
+            annotation = AnnotationUtility.getAnnotation(ast, FQ_SUPPRESS_WARNINGS);
         }
-        else {
-            return annotation;
-        }
+        return annotation;
     }
 
     /**
@@ -265,11 +262,12 @@ public class SuppressWarningsCheck extends AbstractCheck {
                     annValuePair.findFirstToken(TokenTypes.ANNOTATION_ARRAY_INIT);
         }
 
+        DetailAST warningsHolder = annotation;
         if (annArrayInit != null) {
-            return annArrayInit;
+            warningsHolder = annArrayInit;
         }
 
-        return annotation;
+        return warningsHolder;
     }
 
     /**

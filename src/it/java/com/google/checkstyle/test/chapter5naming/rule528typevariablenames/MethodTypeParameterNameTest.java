@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -32,7 +32,6 @@ import com.puppycrawl.tools.checkstyle.api.Configuration;
 public class MethodTypeParameterNameTest extends BaseCheckTestSupport {
 
     private static final String MSG_KEY = "name.invalidPattern";
-    private static Configuration configuration;
     private static String format;
 
     @Override
@@ -43,8 +42,7 @@ public class MethodTypeParameterNameTest extends BaseCheckTestSupport {
 
     @BeforeClass
     public static void setConfigurationBuilder() throws CheckstyleException {
-        configuration = getCheckConfig("ClassTypeParameterName");
-        format = configuration.getAttribute("format");
+        format = getCheckConfig("ClassTypeParameterName").getAttribute("format");
     }
 
     @Test

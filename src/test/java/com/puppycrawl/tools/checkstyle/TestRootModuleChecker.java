@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -20,6 +20,8 @@
 package com.puppycrawl.tools.checkstyle;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import com.puppycrawl.tools.checkstyle.api.AuditListener;
@@ -29,20 +31,26 @@ import com.puppycrawl.tools.checkstyle.api.RootModule;
 
 public class TestRootModuleChecker implements RootModule {
     private static boolean processed;
+    private static List<File> filesToCheck;
+    private static Configuration config;
+    private static boolean destroyed;
+    private static String property;
 
     @Override
     public void configure(Configuration configuration) throws CheckstyleException {
-        // not used
+        config = configuration;
+        property = configuration.getAttribute("property");
     }
 
     @Override
     public void destroy() {
-        // not used
+        destroyed = true;
     }
 
     @Override
     public int process(List<File> files) throws CheckstyleException {
         processed = true;
+        filesToCheck = new ArrayList<>(files);
         return 0;
     }
 
@@ -58,5 +66,29 @@ public class TestRootModuleChecker implements RootModule {
 
     public static boolean isProcessed() {
         return processed;
+    }
+
+    public static boolean isDestroyed() {
+        return destroyed;
+    }
+
+    public static String getProperty() {
+        return property;
+    }
+
+    public static void reset() {
+        processed = false;
+        destroyed = false;
+        filesToCheck = null;
+        config = null;
+        property = null;
+    }
+
+    public static List<File> getFilesToCheck() {
+        return Collections.unmodifiableList(filesToCheck);
+    }
+
+    public static Configuration getConfig() {
+        return config;
     }
 }

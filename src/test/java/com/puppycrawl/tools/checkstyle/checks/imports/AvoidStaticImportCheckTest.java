@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -22,28 +22,25 @@ package com.puppycrawl.tools.checkstyle.checks.imports;
 import static com.puppycrawl.tools.checkstyle.checks.imports.AvoidStaticImportCheck.MSG_KEY;
 import static org.junit.Assert.assertArrayEquals;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
 public class AvoidStaticImportCheckTest
-    extends BaseCheckTestSupport {
+    extends AbstractModuleTestSupport {
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "imports" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/imports/avoidstaticimport";
     }
 
     @Test
     public void testGetRequiredTokens() {
         final AvoidStaticImportCheck checkObj = new AvoidStaticImportCheck();
         final int[] expected = {TokenTypes.STATIC_IMPORT};
-        assertArrayEquals(expected, checkObj.getRequiredTokens());
+        assertArrayEquals("Default required tokens are invalid",
+            expected, checkObj.getRequiredTokens());
     }
 
     @Test
@@ -59,13 +56,13 @@ public class AvoidStaticImportCheckTest
             "28: " + getCheckMessage(MSG_KEY, "java.io.File.pathSeparator"),
             "29: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass"),
             "30: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass.one"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass.one"),
         };
 
-        verify(checkConfig, getPath("InputAvoidStaticImport.java"), expected);
+        verify(checkConfig, getPath("InputAvoidStaticImportDefault.java"), expected);
     }
 
     @Test
@@ -80,12 +77,12 @@ public class AvoidStaticImportCheckTest
             "26: " + getCheckMessage(MSG_KEY, "javax.swing.WindowConstants.*"),
             "29: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass"),
             "30: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass.one"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass.one"),
         };
-        verify(checkConfig, getPath("InputAvoidStaticImport.java"), expected);
+        verify(checkConfig, getPath("InputAvoidStaticImportDefault.java"), expected);
     }
 
     @Test
@@ -102,12 +99,12 @@ public class AvoidStaticImportCheckTest
             "28: " + getCheckMessage(MSG_KEY, "java.io.File.pathSeparator"),
             "29: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass"),
             "30: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass.one"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass.one"),
         };
-        verify(checkConfig, getPath("InputAvoidStaticImport.java"), expected);
+        verify(checkConfig, getPath("InputAvoidStaticImportDefault.java"), expected);
     }
 
     @Test
@@ -130,12 +127,12 @@ public class AvoidStaticImportCheckTest
             "28: " + getCheckMessage(MSG_KEY, "java.io.File.pathSeparator"),
             "29: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass"),
             "30: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass.one"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass.one"),
         };
-        verify(checkConfig, getPath("InputAvoidStaticImport.java"), expected);
+        verify(checkConfig, getPath("InputAvoidStaticImportDefault.java"), expected);
     }
 
     @Test
@@ -144,12 +141,12 @@ public class AvoidStaticImportCheckTest
         final DefaultConfiguration checkConfig =
             createCheckConfig(AvoidStaticImportCheck.class);
 
-        // should mask com.puppycrawl.tools.checkstyle.imports.InputAvoidStaticImportNestedClass.
-        // InnerClass.one
+        // should mask com.puppycrawl.tools.checkstyle.imports.avoidstaticimport.
+        // InputAvoidStaticImportNestedClass.InnerClass.one
         checkConfig.addAttribute(
             "excludes",
             "com.puppycrawl.tools.checkstyle.checks.imports."
-                + "InputAvoidStaticImportNestedClass.InnerClass.*");
+                + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass.*");
         final String[] expected = {
             "23: " + getCheckMessage(MSG_KEY, "java.io.File.listRoots"),
             "25: " + getCheckMessage(MSG_KEY, "javax.swing.WindowConstants.*"),
@@ -158,9 +155,9 @@ public class AvoidStaticImportCheckTest
             "28: " + getCheckMessage(MSG_KEY, "java.io.File.pathSeparator"),
             "29: " + getCheckMessage(MSG_KEY,
                 "com.puppycrawl.tools.checkstyle.checks.imports."
-                    + "InputAvoidStaticImportNestedClass.InnerClass"),
+                    + "avoidstaticimport.InputAvoidStaticImportNestedClass.InnerClass"),
         };
-        verify(checkConfig, getPath("InputAvoidStaticImport.java"), expected);
+        verify(checkConfig, getPath("InputAvoidStaticImportDefault.java"), expected);
     }
 
     @Test
@@ -170,6 +167,6 @@ public class AvoidStaticImportCheckTest
         final int[] actual = testCheckObject.getAcceptableTokens();
         final int[] expected = {TokenTypes.STATIC_IMPORT};
 
-        assertArrayEquals(expected, actual);
+        assertArrayEquals("Default acceptable tokens are invalid", expected, actual);
     }
 }

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -31,7 +31,7 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * Checks that any combination of String literals
  * is on the left side of an equals() comparison.
  * Also checks for String literals assigned to some field
- * (such as <code>someString.equals(anotherString = "text")</code>).
+ * (such as {@code someString.equals(anotherString = "text")}).
  *
  * <p>Rationale: Calling the equals() method on String literals
  * will avoid a potential NullPointerException.  Also, it is
@@ -190,7 +190,7 @@ public class EqualsAvoidNullCheck extends AbstractCheck {
     }
 
     /**
-     * Determine whether SLIST begins static or non-static block and
+     * Determine whether SLIST begins static or non-static block.
      * @param ast SLIST ast.
      */
     private void leaveSlist(DetailAST ast) {

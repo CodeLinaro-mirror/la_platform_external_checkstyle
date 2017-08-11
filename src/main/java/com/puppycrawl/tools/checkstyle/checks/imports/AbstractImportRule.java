@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -27,7 +27,7 @@ abstract class AbstractImportRule {
     /** Indicates whether to allow access or not. */
     private final boolean allowed;
 
-    /** Indicates if the guard only applies to this package. */
+    /** Indicates if the rule only applies to this package. */
     private final boolean localOnly;
 
     /**
@@ -39,7 +39,7 @@ abstract class AbstractImportRule {
     /**
      * Constructs an instance.
      * @param allow whether to allow access.
-     * @param localOnly whether the rules is to be applied locally only.
+     * @param localOnly whether the rule is to be applied locally only.
      * @param regExp whether the name is to be interpreted as a regular
      *        expression.
      */
@@ -58,6 +58,7 @@ abstract class AbstractImportRule {
     public abstract AccessResult verifyImport(String forImport);
 
     /**
+     * Return true if the guard is to only be applied locally or false.
      * @return whether the guard is to only be applied locally.
      */
     public boolean isLocalOnly() {
@@ -65,6 +66,7 @@ abstract class AbstractImportRule {
     }
 
     /**
+     * Return true if the name is to be interpreted as a regular expression or false.
      * @return whether the name is to be interpreted as a regular expression.
      */
     protected boolean isRegExp() {

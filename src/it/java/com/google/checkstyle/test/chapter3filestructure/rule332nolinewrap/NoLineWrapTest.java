@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -39,11 +39,12 @@ public class NoLineWrapTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void badLineWrapTest() throws Exception {
+    public void testBadLineWrap() throws Exception {
 
         final String[] expected = {
             "1: " + getCheckMessage(NoLineWrapCheck.class, "no.line.wrap", "package"),
             "6: " + getCheckMessage(NoLineWrapCheck.class, "no.line.wrap", "import"),
+            "10: " + getCheckMessage(NoLineWrapCheck.class, "no.line.wrap", "import"),
         };
 
         final Configuration checkConfig = getCheckConfig("NoLineWrap");
@@ -54,7 +55,7 @@ public class NoLineWrapTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void goodLineWrapTest() throws Exception {
+    public void testGoodLineWrap() throws Exception {
 
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 

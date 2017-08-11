@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -90,7 +90,7 @@ public class NonEmptyAtclauseDescriptionTest extends BaseCheckTestSupport {
      * @param expected an array with expected messages.
      * @return Integer array with numbers of lines with violations.
      */
-    private static Integer[] getLineNumbersFromExpected(String[] expected) {
+    private static Integer[] getLineNumbersFromExpected(String... expected) {
         final Integer[] result = new Integer[expected.length];
         for (int i = 0; i < expected.length; i++) {
             result[i] = Integer.valueOf(expected[i].substring(0, expected[i].indexOf(':')));

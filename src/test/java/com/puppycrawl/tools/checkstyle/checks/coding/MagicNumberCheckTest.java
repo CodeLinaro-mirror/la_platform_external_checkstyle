@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -21,20 +21,16 @@ package com.puppycrawl.tools.checkstyle.checks.coding;
 
 import static com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck.MSG_KEY;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 
 public class MagicNumberCheckTest
-    extends BaseCheckTestSupport {
+    extends AbstractModuleTestSupport {
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "coding" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/coding/magicnumber";
     }
 
     @Test
@@ -80,10 +76,10 @@ public class MagicNumberCheckTest
             "174:15: " + getCheckMessage(MSG_KEY, "21"),
             "178:15: " + getCheckMessage(MSG_KEY, "37"),
             "182:15: " + getCheckMessage(MSG_KEY, "101"),
-            "185:31: " + getCheckMessage(MSG_KEY, "42"),
-            "189:37: " + getCheckMessage(MSG_KEY, "43"),
-            "193:31: " + getCheckMessage(MSG_KEY, "-44"),
-            "197:37: " + getCheckMessage(MSG_KEY, "-45"),
+            "185:42: " + getCheckMessage(MSG_KEY, "42"),
+            "189:48: " + getCheckMessage(MSG_KEY, "43"),
+            "193:42: " + getCheckMessage(MSG_KEY, "-44"),
+            "197:48: " + getCheckMessage(MSG_KEY, "-45"),
         };
         verify(checkConfig, getPath("InputMagicNumber.java"), expected);
     }
@@ -375,10 +371,10 @@ public class MagicNumberCheckTest
             "174:15: " + getCheckMessage(MSG_KEY, "21"),
             "178:15: " + getCheckMessage(MSG_KEY, "37"),
             "182:15: " + getCheckMessage(MSG_KEY, "101"),
-            "185:31: " + getCheckMessage(MSG_KEY, "42"),
-            "189:37: " + getCheckMessage(MSG_KEY, "43"),
-            "193:31: " + getCheckMessage(MSG_KEY, "-44"),
-            "197:37: " + getCheckMessage(MSG_KEY, "-45"),
+            "185:42: " + getCheckMessage(MSG_KEY, "42"),
+            "189:48: " + getCheckMessage(MSG_KEY, "43"),
+            "193:42: " + getCheckMessage(MSG_KEY, "-44"),
+            "197:48: " + getCheckMessage(MSG_KEY, "-45"),
         };
         verify(checkConfig, getPath("InputMagicNumber.java"), expected);
     }
@@ -433,10 +429,10 @@ public class MagicNumberCheckTest
             "174:15: " + getCheckMessage(MSG_KEY, "21"),
             "178:15: " + getCheckMessage(MSG_KEY, "37"),
             "182:15: " + getCheckMessage(MSG_KEY, "101"),
-            "185:31: " + getCheckMessage(MSG_KEY, "42"),
-            "189:37: " + getCheckMessage(MSG_KEY, "43"),
-            "193:31: " + getCheckMessage(MSG_KEY, "-44"),
-            "197:37: " + getCheckMessage(MSG_KEY, "-45"),
+            "185:42: " + getCheckMessage(MSG_KEY, "42"),
+            "189:48: " + getCheckMessage(MSG_KEY, "43"),
+            "193:42: " + getCheckMessage(MSG_KEY, "-44"),
+            "197:48: " + getCheckMessage(MSG_KEY, "-45"),
             "209:63: " + getCheckMessage(MSG_KEY, "62"),
         };
         verify(checkConfig, getPath("InputMagicNumber.java"), expected);

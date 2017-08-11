@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -21,21 +21,22 @@ package com.puppycrawl.tools.checkstyle.checks.coding;
 
 import static com.puppycrawl.tools.checkstyle.checks.coding.IllegalTokenTextCheck.MSG_KEY;
 
-import java.io.File;
-import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.Assert;
 import org.junit.Test;
 
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
+import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+import com.puppycrawl.tools.checkstyle.utils.TokenUtils;
 
 public class IllegalTokenTextCheckTest
-    extends BaseCheckTestSupport {
+    extends AbstractModuleTestSupport {
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "coding" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/coding/illegaltokentext";
     }
 
     @Test
@@ -49,7 +50,7 @@ public class IllegalTokenTextCheckTest
         final String[] expected = {
             "24:28: " + getCheckMessage(MSG_KEY, "a href"),
         };
-        verify(checkConfig, getPath("InputIllegalTokens.java"), expected);
+        verify(checkConfig, getPath("InputIllegalTokenTextTokens.java"), expected);
     }
 
     @Test
@@ -64,7 +65,7 @@ public class IllegalTokenTextCheckTest
             "24:28: " + getCheckMessage(MSG_KEY, "a href"),
             "25:32: " + getCheckMessage(MSG_KEY, "a href"),
         };
-        verify(checkConfig, getPath("InputIllegalTokens.java"), expected);
+        verify(checkConfig, getPath("InputIllegalTokenTextTokens.java"), expected);
     }
 
     @Test
@@ -80,7 +81,7 @@ public class IllegalTokenTextCheckTest
         final String[] expected = {
             "24:28: " + customMessage,
         };
-        verify(checkConfig, getPath("InputIllegalTokens.java"), expected);
+        verify(checkConfig, getPath("InputIllegalTokenTextTokens.java"), expected);
     }
 
     @Test
@@ -95,7 +96,7 @@ public class IllegalTokenTextCheckTest
         final String[] expected = {
             "24:28: " + getCheckMessage(MSG_KEY, "a href"),
         };
-        verify(checkConfig, getPath("InputIllegalTokens.java"), expected);
+        verify(checkConfig, getPath("InputIllegalTokenTextTokens.java"), expected);
     }
 
     @Test
@@ -119,7 +120,32 @@ public class IllegalTokenTextCheckTest
         final String[] expected = {
             "35:28: " + getCheckMessage(MSG_KEY, "a href"),
         };
-        verify(checkConfig, getPath("InputIllegalTokens.java"), expected);
+        verify(checkConfig, getPath("InputIllegalTokenTextTokens.java"), expected);
     }
 
+    @Test
+    public void testAcceptableTokensMakeSense() {
+        final int expectedTokenTypesTotalNumber = 169;
+        Assert.assertEquals("Total number of TokenTypes has changed, acceptable tokens in"
+                + " IllegalTokenTextCheck need to be reconsidered.",
+            expectedTokenTypesTotalNumber, TokenUtils.getTokenTypesTotalNumber());
+
+        final IllegalTokenTextCheck check = new IllegalTokenTextCheck();
+        final int[] allowedTokens = check.getAcceptableTokens();
+        final List<Integer> tokenTypesWithMutableText = Arrays.asList(
+            TokenTypes.NUM_DOUBLE,
+            TokenTypes.NUM_FLOAT,
+            TokenTypes.NUM_INT,
+            TokenTypes.NUM_LONG,
+            TokenTypes.IDENT,
+            TokenTypes.COMMENT_CONTENT,
+            TokenTypes.STRING_LITERAL,
+            TokenTypes.CHAR_LITERAL
+        );
+        for (int tokenType : allowedTokens) {
+            Assert.assertTrue(TokenUtils.getTokenName(tokenType) + " should not be allowed"
+                + " in this check as its text is a constant (IllegalTokenCheck should be used for"
+                + " such cases).", tokenTypesWithMutableText.contains(tokenType));
+        }
+    }
 }

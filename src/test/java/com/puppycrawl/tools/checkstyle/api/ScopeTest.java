@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -47,10 +47,10 @@ public class ScopeTest {
 
     @Test
     public void testMisc() {
-        final Scope o = Scope.getInstance("public");
-        assertNotNull(o);
-        assertEquals("public", o.toString());
-        assertEquals("public", o.getName());
+        final Scope scope = Scope.getInstance("public");
+        assertNotNull(scope);
+        assertEquals("public", scope.toString());
+        assertEquals("public", scope.getName());
 
         try {
             Scope.getInstance("unknown");

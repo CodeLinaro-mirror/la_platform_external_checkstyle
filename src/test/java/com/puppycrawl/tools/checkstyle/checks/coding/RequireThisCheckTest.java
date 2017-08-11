@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -22,24 +22,23 @@ package com.puppycrawl.tools.checkstyle.checks.coding;
 import static com.puppycrawl.tools.checkstyle.checks.coding.RequireThisCheck.MSG_METHOD;
 import static com.puppycrawl.tools.checkstyle.checks.coding.RequireThisCheck.MSG_VARIABLE;
 
-import java.io.File;
-import java.io.IOException;
+import java.util.SortedSet;
 
 import org.junit.Assert;
 import org.junit.Test;
 
 import antlr.CommonHiddenStreamToken;
-import com.puppycrawl.tools.checkstyle.BaseCheckTestSupport;
+import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
+import com.puppycrawl.tools.checkstyle.api.LocalizedMessage;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
-public class RequireThisCheckTest extends BaseCheckTestSupport {
+public class RequireThisCheckTest extends AbstractModuleTestSupport {
     @Override
-    protected String getPath(String filename) throws IOException {
-        return super.getPath("checks" + File.separator
-                + "coding" + File.separator + filename);
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/checks/coding/requirethis";
     }
 
     @Test
@@ -61,7 +60,7 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             "134:9: " + getCheckMessage(MSG_METHOD, "foo", ""),
         };
         verify(checkConfig,
-               getPath("InputRequireThis.java"),
+               getPath("InputRequireThisEnumInnerClassesAndBugs.java"),
                expected);
     }
 
@@ -78,7 +77,7 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             "134:9: " + getCheckMessage(MSG_METHOD, "foo", ""),
         };
         verify(checkConfig,
-               getPath("InputRequireThis.java"),
+               getPath("InputRequireThisEnumInnerClassesAndBugs.java"),
                expected);
     }
 
@@ -98,7 +97,7 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             "122:13: " + getCheckMessage(MSG_VARIABLE, "i", "Issue2240."),
         };
         verify(checkConfig,
-               getPath("InputRequireThis.java"),
+               getPath("InputRequireThisEnumInnerClassesAndBugs.java"),
                expected);
     }
 
@@ -108,7 +107,7 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             createCheckConfig(RequireThisCheck.class);
         checkConfig.addAttribute("validateOnlyOverlapping", "false");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-        verify(checkConfig, getPath("Input15Extensions.java"), expected);
+        verify(checkConfig, getPath("InputRequireThis15Extensions.java"), expected);
     }
 
     @Test
@@ -121,7 +120,7 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             "8:16: " + getCheckMessage(MSG_METHOD, "other", ""),
         };
         verify(checkConfig,
-                getPath("InputRequireThis2.java"),
+                getPath("InputRequireThisSimple.java"),
                 expected);
     }
 
@@ -137,18 +136,27 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
     public void testWithAnonymousClass() throws Exception {
         final DefaultConfiguration checkConfig = createCheckConfig(RequireThisCheck.class);
         checkConfig.addAttribute("validateOnlyOverlapping", "false");
-        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+        final String[] expected = {
+            "19:25: " + getCheckMessage(MSG_METHOD, "doSideEffect", ""),
+            "23:24: " + getCheckMessage(MSG_VARIABLE, "bar", "InputRequireThisAnonymousEmpty."),
+            "46:17: " + getCheckMessage(MSG_VARIABLE, "foobar", ""),
+        };
         verify(checkConfig,
-                getPath("InputRequireThis3.java"),
+                getPath("InputRequireThisAnonymousEmpty.java"),
                 expected);
     }
 
     @Test
     public void testDefaultSwitch() {
         final RequireThisCheck check = new RequireThisCheck();
+
         final DetailAST ast = new DetailAST();
         ast.initialize(new CommonHiddenStreamToken(TokenTypes.ENUM, "ENUM"));
+
         check.visitToken(ast);
+        final SortedSet<LocalizedMessage> messages = check.getMessages();
+
+        Assert.assertEquals("No exception messages expected", 0, messages.size());
     }
 
     @Test
@@ -187,8 +195,6 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             "185:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
             "189:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
             "210:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
-            "215:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
-            "225:21: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
             "228:21: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
             "238:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
             "253:9: " + getCheckMessage(MSG_VARIABLE, "booleanField", ""),
@@ -200,10 +206,9 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             "340:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
             "374:40: " + getCheckMessage(MSG_METHOD, "getServletRelativeAction", ""),
             "376:20: " + getCheckMessage(MSG_METHOD, "processAction", ""),
-            "383:9: " + getCheckMessage(MSG_VARIABLE, "servletRelativeAction", ""),
             "384:16: " + getCheckMessage(MSG_METHOD, "processAction", ""),
         };
-        verify(checkConfig, getPath("InputValidateOnlyOverlappingFalse.java"), expected);
+        verify(checkConfig, getPath("InputRequireThisValidateOnlyOverlappingFalse.java"), expected);
     }
 
     @Test
@@ -223,7 +228,7 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
             "301:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
             "339:9: " + getCheckMessage(MSG_VARIABLE, "field1", ""),
         };
-        verify(checkConfig, getPath("InputValidateOnlyOverlappingTrue.java"), expected);
+        verify(checkConfig, getPath("InputRequireThisValidateOnlyOverlappingTrue.java"), expected);
     }
 
     @Test
@@ -247,5 +252,44 @@ public class RequireThisCheckTest extends BaseCheckTestSupport {
         checkConfig.addAttribute("validateOnlyOverlapping", "false");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig, getPath("InputRequireThisStatic.java"), expected);
+    }
+
+    @Test
+    public void testMethodReferences() throws Exception {
+        final DefaultConfiguration checkConfig = createCheckConfig(RequireThisCheck.class);
+        final String[] expected = {
+            "15:9: " + getCheckMessage(MSG_VARIABLE, "tags", ""),
+        };
+        verify(checkConfig, getPath("InputRequireThisMetodReferences.java"), expected);
+    }
+
+    @Test
+    public void testAllowLocalVars() throws Exception {
+        final DefaultConfiguration checkConfig = createCheckConfig(RequireThisCheck.class);
+        checkConfig.addAttribute("validateOnlyOverlapping", "false");
+        checkConfig.addAttribute("checkMethods", "false");
+        final String[] expected = {
+            "14:9: " + getCheckMessage(MSG_VARIABLE, "s1", ""),
+            "22:9: " + getCheckMessage(MSG_VARIABLE, "s1", ""),
+            "35:9: " + getCheckMessage(MSG_VARIABLE, "s2", ""),
+            "40:9: " + getCheckMessage(MSG_VARIABLE, "s2", ""),
+            "46:9: " + getCheckMessage(MSG_VARIABLE, "s2", ""),
+            "47:16: " + getCheckMessage(MSG_VARIABLE, "s1", ""),
+        };
+        verify(checkConfig, getPath("InputRequireThisAllowLocalVars.java"), expected);
+    }
+
+    @Test
+    public void testAllowLambdaParameters() throws Exception {
+        final DefaultConfiguration checkConfig = createCheckConfig(RequireThisCheck.class);
+        checkConfig.addAttribute("validateOnlyOverlapping", "false");
+        checkConfig.addAttribute("checkMethods", "false");
+        final String[] expected = {
+            "13:9: " + getCheckMessage(MSG_VARIABLE, "s1", ""),
+            "35:21: " + getCheckMessage(MSG_VARIABLE, "z", ""),
+            "60:29: " + getCheckMessage(MSG_VARIABLE, "a", ""),
+            "60:34: " + getCheckMessage(MSG_VARIABLE, "b", ""),
+        };
+        verify(checkConfig, getPath("InputRequireThisAllowLambdaParameters.java"), expected);
     }
 }

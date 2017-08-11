@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -297,7 +297,7 @@ public class JavadocTagInfoTest {
         ast.setFirstChild(astChild);
         final DetailAST astChild2 = new DetailAST();
         astChild2.setType(TokenTypes.ARRAY_DECLARATOR);
-        astChild2.setText("ObjectStreafield");
+        astChild2.setText("ObjectStreamField");
         astChild.setFirstChild(astChild2);
 
         final int[] validTypes = {

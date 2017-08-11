@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -123,6 +123,7 @@ public class MethodLengthCheck extends AbstractCheck {
     }
 
     /**
+     * Sets maximum length of a method.
      * @param length the maximum length of a method.
      */
     public void setMax(int length) {
@@ -130,6 +131,7 @@ public class MethodLengthCheck extends AbstractCheck {
     }
 
     /**
+     * Sets countEmpty.
      * @param countEmpty whether to count empty and single line comments
      *     of the form //.
      */

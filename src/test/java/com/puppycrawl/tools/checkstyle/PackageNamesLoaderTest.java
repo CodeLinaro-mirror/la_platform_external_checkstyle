@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -63,24 +63,24 @@ public class PackageNamesLoaderTest {
 
     private static void validatePackageNames(Set<String> pkgNames) {
         final String[] checkstylePackages = {
-            "com.puppycrawl.tools.checkstyle.",
-            "com.puppycrawl.tools.checkstyle.checks.",
-            "com.puppycrawl.tools.checkstyle.checks.annotation.",
-            "com.puppycrawl.tools.checkstyle.checks.blocks.",
-            "com.puppycrawl.tools.checkstyle.checks.coding.",
-            "com.puppycrawl.tools.checkstyle.checks.design.",
-            "com.puppycrawl.tools.checkstyle.checks.header.",
-            "com.puppycrawl.tools.checkstyle.checks.imports.",
-            "com.puppycrawl.tools.checkstyle.checks.indentation.",
-            "com.puppycrawl.tools.checkstyle.checks.javadoc.",
-            "com.puppycrawl.tools.checkstyle.checks.metrics.",
-            "com.puppycrawl.tools.checkstyle.checks.modifier.",
-            "com.puppycrawl.tools.checkstyle.checks.naming.",
-            "com.puppycrawl.tools.checkstyle.checks.regexp.",
-            "com.puppycrawl.tools.checkstyle.checks.sizes.",
-            "com.puppycrawl.tools.checkstyle.checks.whitespace.",
-            "com.puppycrawl.tools.checkstyle.filefilters.",
-            "com.puppycrawl.tools.checkstyle.filters.",
+            "com.puppycrawl.tools.checkstyle",
+            "com.puppycrawl.tools.checkstyle.checks",
+            "com.puppycrawl.tools.checkstyle.checks.annotation",
+            "com.puppycrawl.tools.checkstyle.checks.blocks",
+            "com.puppycrawl.tools.checkstyle.checks.coding",
+            "com.puppycrawl.tools.checkstyle.checks.design",
+            "com.puppycrawl.tools.checkstyle.checks.header",
+            "com.puppycrawl.tools.checkstyle.checks.imports",
+            "com.puppycrawl.tools.checkstyle.checks.indentation",
+            "com.puppycrawl.tools.checkstyle.checks.javadoc",
+            "com.puppycrawl.tools.checkstyle.checks.metrics",
+            "com.puppycrawl.tools.checkstyle.checks.modifier",
+            "com.puppycrawl.tools.checkstyle.checks.naming",
+            "com.puppycrawl.tools.checkstyle.checks.regexp",
+            "com.puppycrawl.tools.checkstyle.checks.sizes",
+            "com.puppycrawl.tools.checkstyle.checks.whitespace",
+            "com.puppycrawl.tools.checkstyle.filefilters",
+            "com.puppycrawl.tools.checkstyle.filters",
         };
 
         assertEquals("pkgNames.length.", checkstylePackages.length,

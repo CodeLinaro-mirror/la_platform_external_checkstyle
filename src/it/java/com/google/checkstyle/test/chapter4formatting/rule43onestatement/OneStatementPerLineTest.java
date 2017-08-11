@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 // checkstyle: Checks Java source code for adherence to a set of rules.
-// Copyright (C) 2001-2016 the original author or authors.
+// Copyright (C) 2001-2017 the original author or authors.
 //
 // This library is free software; you can redistribute it and/or
 // modify it under the terms of the GNU Lesser General Public
@@ -37,7 +37,7 @@ public class OneStatementPerLineTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void oneStatementTest() throws Exception {
+    public void testOneStatement() throws Exception {
 
         final String msg = getCheckMessage(OneStatementPerLineCheck.class,
             "multiple.statements.line");
@@ -74,7 +74,7 @@ public class OneStatementPerLineTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void oneStatementNonCompilableInputTest() throws Exception {
+    public void testOneStatementNonCompilableInput() throws Exception {
 
         final String msg = getCheckMessage(OneStatementPerLineCheck.class,
             "multiple.statements.line");
@@ -90,7 +90,7 @@ public class OneStatementPerLineTest extends BaseCheckTestSupport {
 
         final Configuration checkConfig = getCheckConfig("OneStatementPerLine");
         final String filePath = new File("src/test/resources-noncompilable/"
-            + "com/puppycrawl/tools/checkstyle/checks/coding/"
+            + "com/puppycrawl/tools/checkstyle/checks/coding/onestatementperline/"
             + "InputOneStatementPerLine.java").getCanonicalPath();
 
         final Integer[] warnList = getLinesWithWarn(filePath);
