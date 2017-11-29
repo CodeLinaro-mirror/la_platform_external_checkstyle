@@ -19,7 +19,7 @@
 
 package com.puppycrawl.tools.checkstyle.api;
 
-import static com.puppycrawl.tools.checkstyle.internal.TestUtils.assertUtilsClassHasPrivateConstructor;
+import static com.puppycrawl.tools.checkstyle.internal.utils.TestUtil.isUtilsClassHasPrivateConstructor;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -44,14 +44,14 @@ public class AbstractLoaderTest {
     public void testParserConfiguratedSuccefully() throws Exception {
         final DummyLoader dummyLoader = new DummyLoader(new HashMap<>(1));
         final XMLReader parser = Whitebox.getInternalState(dummyLoader, "parser");
-        assertTrue(parser.getFeature(NAMESPACES_FEATURE));
-        assertEquals(dummyLoader, parser.getEntityResolver());
+        assertTrue("Invalid feature state", parser.getFeature(NAMESPACES_FEATURE));
+        assertEquals("Invalid entity resoler", dummyLoader, parser.getEntityResolver());
     }
 
     @Test
     public void testIsProperUtilsClass() throws ReflectiveOperationException {
-        assertUtilsClassHasPrivateConstructor(
-                AbstractLoader.FeaturesForVerySecureJavaInstallations.class);
+        assertTrue("Constructor is not private", isUtilsClassHasPrivateConstructor(
+                AbstractLoader.FeaturesForVerySecureJavaInstallations.class, true));
     }
 
     private static final class DummyLoader extends AbstractLoader {

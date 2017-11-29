@@ -34,7 +34,7 @@ import com.puppycrawl.tools.checkstyle.utils.ScopeUtils;
  *
  * <p>
  * This class was modeled after documentation located at
- * <a href="http://docs.oracle.com/javase/8/docs/technotes/tools/windows/javadoc.html">
+ * <a href="https://docs.oracle.com/javase/8/docs/technotes/tools/windows/javadoc.html">
  * javadoc</a>
  *
  * and
@@ -138,7 +138,8 @@ public enum JavadocTagInfo {
             final int astType = ast.getType();
 
             return astType == TokenTypes.METHOD_DEF
-                && !ast.branchContains(TokenTypes.LITERAL_STATIC)
+                && ast.findFirstToken(TokenTypes.MODIFIERS)
+                    .findFirstToken(TokenTypes.LITERAL_STATIC) == null
                 && ScopeUtils.getScopeFromMods(ast
                     .findFirstToken(TokenTypes.MODIFIERS)) != Scope.PRIVATE;
         }

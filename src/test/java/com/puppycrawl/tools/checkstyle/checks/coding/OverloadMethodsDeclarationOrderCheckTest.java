@@ -31,13 +31,13 @@ public class OverloadMethodsDeclarationOrderCheckTest
     extends AbstractModuleTestSupport {
     @Override
     protected String getPackageLocation() {
-        return "com/puppycrawl/tools/checkstyle/checks/coding/overloadmethoddeclaration";
+        return "com/puppycrawl/tools/checkstyle/checks/coding/overloadmethodsdeclarationorder";
     }
 
     @Test
     public void testDefault() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(OverloadMethodsDeclarationOrderCheck.class);
+            createModuleConfig(OverloadMethodsDeclarationOrderCheck.class);
 
         final String[] expected = {
             "28: " + getCheckMessage(MSG_KEY, 17),
@@ -52,8 +52,8 @@ public class OverloadMethodsDeclarationOrderCheckTest
     public void testTokensNotNull() {
         final OverloadMethodsDeclarationOrderCheck check =
             new OverloadMethodsDeclarationOrderCheck();
-        Assert.assertNotNull(check.getAcceptableTokens());
-        Assert.assertNotNull(check.getDefaultTokens());
-        Assert.assertNotNull(check.getRequiredTokens());
+        Assert.assertNotNull("Acceptable tokens should not be null", check.getAcceptableTokens());
+        Assert.assertNotNull("Default tokens should not be null", check.getDefaultTokens());
+        Assert.assertNotNull("Required tokens should not be null", check.getRequiredTokens());
     }
 }

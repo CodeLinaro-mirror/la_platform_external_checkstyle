@@ -31,6 +31,7 @@ import com.google.common.collect.ImmutableMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multiset.Entry;
 import com.google.common.io.Closeables;
+import com.puppycrawl.tools.checkstyle.StatelessCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
 import com.puppycrawl.tools.checkstyle.api.FileText;
 
@@ -40,6 +41,7 @@ import com.puppycrawl.tools.checkstyle.api.FileText;
  *
  * @author Pavel Baranchikov
  */
+@StatelessCheck
 public class UniquePropertiesCheck extends AbstractFileSetCheck {
 
     /**
@@ -111,7 +113,9 @@ public class UniquePropertiesCheck extends AbstractFileSetCheck {
             }
             ++lineNumber;
         }
-        if (lineNumber > fileText.size()) {
+        // -1 as check seeks for the first duplicate occurance in file,
+        // so it cannot be the last line.
+        if (lineNumber > fileText.size() - 1) {
             lineNumber = 0;
         }
         return lineNumber;
@@ -145,6 +149,10 @@ public class UniquePropertiesCheck extends AbstractFileSetCheck {
         private final Multiset<String> duplicatedKeys = HashMultiset
                 .create();
 
+        /**
+         * Puts the value into properties by the key specified.
+         * @noinspection UseOfPropertiesAsHashtable
+         */
         @Override
         public synchronized Object put(Object key, Object value) {
             final Object oldValue = super.put(key, value);

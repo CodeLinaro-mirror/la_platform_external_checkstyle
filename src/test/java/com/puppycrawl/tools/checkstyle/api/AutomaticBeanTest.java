@@ -45,10 +45,13 @@ public class AutomaticBeanTest {
         conf.addAttribute("NonExisting", "doesn't matter");
         try {
             testBean.configure(conf);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
-            assertNull(ex.getCause());
-            assertTrue(ex.getMessage().startsWith("Property '" + "NonExisting" + "' in module "));
+            final String expected = "Property 'NonExisting' in module ";
+            assertNull("Exceptions cause should be null", ex.getCause());
+            assertTrue("Invalid exception message, should start with: " + expected,
+                    ex.getMessage().startsWith(expected));
         }
     }
 
@@ -59,17 +62,31 @@ public class AutomaticBeanTest {
         conf.addAttribute("privateField", "doesn't matter");
         try {
             testBean.configure(conf);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
-            assertNull(ex.getCause());
-            assertTrue(ex.getMessage().startsWith("Property '" + "privateField" + "' in module "));
+            final String expected = "Property 'privateField' in module ";
+            assertNull("Exceptions cause should be null", ex.getCause());
+            assertTrue("Invalid exception message, should start with: " + expected,
+                    ex.getMessage().startsWith(expected));
         }
     }
 
     @Test
     public void testSetupChildFromBaseClass() throws CheckstyleException {
         final TestBean testBean = new TestBean();
+        testBean.configure(new DefaultConfiguration("bean config"));
         testBean.setupChild(null);
+        try {
+            testBean.setupChild(new DefaultConfiguration("dummy"));
+            fail("Exception expected");
+        }
+        catch (CheckstyleException ex) {
+            final String expectedMessage = "dummy is not allowed as a child in bean config. "
+                    + "Please review 'Parent Module' section for this Check"
+                    + " in web documentation if Check is standard.";
+            assertEquals("Invalid exception message", expectedMessage, ex.getMessage());
+        }
     }
 
     @Test
@@ -103,8 +120,11 @@ public class AutomaticBeanTest {
             fail("InvocationTargetException is expected");
         }
         catch (CheckstyleException ex) {
-            assertTrue(ex.getCause() instanceof InvocationTargetException);
-            assertTrue(ex.getMessage().startsWith("Cannot set property "));
+            final String expected = "Cannot set property ";
+            assertTrue("Invalid exception cause, should be: InvocationTargetException",
+                    ex.getCause() instanceof InvocationTargetException);
+            assertTrue("Invalid exception message, should start with: " + expected,
+                    ex.getMessage().startsWith(expected));
         }
     }
 
@@ -118,8 +138,11 @@ public class AutomaticBeanTest {
             fail("InvocationTargetException is expected");
         }
         catch (CheckstyleException ex) {
-            assertTrue(ex.getCause() instanceof ConversionException);
-            assertTrue(ex.getMessage().startsWith("illegal value "));
+            final String expected = "illegal value ";
+            assertTrue("Invalid exception cause, should be: ConversionException",
+                    ex.getCause() instanceof ConversionException);
+            assertTrue("Invalid exception message, should start with: " + expected,
+                    ex.getMessage().startsWith(expected));
         }
     }
 
@@ -128,12 +151,14 @@ public class AutomaticBeanTest {
         final TestBean testBean = new TestBean();
         testBean.setVal(0);
         testBean.setWrong("wrongVal");
+        testBean.assignPrivateFieldSecretly(null);
         try {
             testBean.setExceptionalMethod("someValue");
             fail("exception expected");
         }
         catch (IllegalStateException ex) {
-            assertEquals("null,wrongVal,0,someValue", ex.getMessage());
+            assertEquals("Invalid exception message",
+                    "null,wrongVal,0,someValue", ex.getMessage());
         }
     }
 
@@ -176,12 +201,12 @@ public class AutomaticBeanTest {
             this.val = val;
         }
 
-        public void setExceptionalMethod(String value) {
-            throw new IllegalStateException(privateField + "," + wrong + "," + val + "," + value);
+        public void assignPrivateFieldSecretly(String input) {
+            privateField = input;
         }
 
-        public void doSmth() {
-            privateField = "some value, just for fun";
+        public void setExceptionalMethod(String value) {
+            throw new IllegalStateException(privateField + "," + wrong + "," + val + "," + value);
         }
 
     }

@@ -21,6 +21,7 @@ package com.puppycrawl.tools.checkstyle.checks.coding;
 
 import java.util.regex.Pattern;
 
+import com.puppycrawl.tools.checkstyle.StatelessCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
@@ -51,6 +52,7 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
  * </pre>
  * @author Rick Giles
  */
+@StatelessCheck
 public class IllegalTokenTextCheck
     extends AbstractCheck {
 
@@ -147,6 +149,7 @@ public class IllegalTokenTextCheck
     /**
      * Set whether or not the match is case sensitive.
      * @param caseInsensitive true if the match is case insensitive.
+     * @noinspection BooleanParameter
      */
     public void setIgnoreCase(boolean caseInsensitive) {
         if (caseInsensitive) {

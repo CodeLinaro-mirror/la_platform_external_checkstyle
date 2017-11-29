@@ -43,7 +43,7 @@ public class IllegalTokenTextCheckTest
     public void testCaseSensitive()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(IllegalTokenTextCheck.class);
+            createModuleConfig(IllegalTokenTextCheck.class);
         checkConfig.addAttribute("tokens", "STRING_LITERAL");
         checkConfig.addAttribute("format", "a href");
         checkConfig.addAttribute("ignoreCase", "false");
@@ -57,7 +57,7 @@ public class IllegalTokenTextCheckTest
     public void testCaseInSensitive()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(IllegalTokenTextCheck.class);
+            createModuleConfig(IllegalTokenTextCheck.class);
         checkConfig.addAttribute("tokens", "STRING_LITERAL");
         checkConfig.addAttribute("format", "a href");
         checkConfig.addAttribute("ignoreCase", "true");
@@ -72,14 +72,13 @@ public class IllegalTokenTextCheckTest
     public void testCustomMessage()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(IllegalTokenTextCheck.class);
+            createModuleConfig(IllegalTokenTextCheck.class);
         checkConfig.addAttribute("tokens", "STRING_LITERAL");
         checkConfig.addAttribute("format", "a href");
 
-        final String customMessage = "My custom message";
-        checkConfig.addAttribute("message", customMessage);
+        checkConfig.addAttribute("message", "My custom message");
         final String[] expected = {
-            "24:28: " + customMessage,
+            "24:28: " + "My custom message",
         };
         verify(checkConfig, getPath("InputIllegalTokenTextTokens.java"), expected);
     }
@@ -88,7 +87,7 @@ public class IllegalTokenTextCheckTest
     public void testNullCustomMessage()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(IllegalTokenTextCheck.class);
+            createModuleConfig(IllegalTokenTextCheck.class);
         checkConfig.addAttribute("tokens", "STRING_LITERAL");
         checkConfig.addAttribute("format", "a href");
 
@@ -102,9 +101,9 @@ public class IllegalTokenTextCheckTest
     @Test
     public void testTokensNotNull() {
         final IllegalTokenTextCheck check = new IllegalTokenTextCheck();
-        Assert.assertNotNull(check.getAcceptableTokens());
-        Assert.assertNotNull(check.getDefaultTokens());
-        Assert.assertNotNull(check.getRequiredTokens());
+        Assert.assertNotNull("Acceptable tokens should not be null", check.getAcceptableTokens());
+        Assert.assertNotNull("Default tokens should not be null", check.getDefaultTokens());
+        Assert.assertNotNull("Required tokens should not be null", check.getRequiredTokens());
         Assert.assertTrue("Comments are also TokenType token", check.isCommentNodesRequired());
     }
 
@@ -112,7 +111,7 @@ public class IllegalTokenTextCheckTest
     public void testCommentToken()
             throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(IllegalTokenTextCheck.class);
+                createModuleConfig(IllegalTokenTextCheck.class);
         checkConfig.addAttribute("tokens", "COMMENT_CONTENT");
         checkConfig.addAttribute("format", "a href");
 

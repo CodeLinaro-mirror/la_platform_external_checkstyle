@@ -26,9 +26,7 @@ import org.junit.Test;
 
 import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
-import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
-import com.puppycrawl.tools.checkstyle.utils.TokenUtils;
 
 public class TypeNameCheckTest
     extends AbstractModuleTestSupport {
@@ -41,7 +39,7 @@ public class TypeNameCheckTest
     public void testSpecified()
             throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(TypeNameCheck.class);
+                createModuleConfig(TypeNameCheck.class);
         checkConfig.addAttribute("format", "^inputHe");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig, getPath("InputTypeName.java"), expected);
@@ -51,7 +49,7 @@ public class TypeNameCheckTest
     public void testDefault()
             throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(TypeNameCheck.class);
+                createModuleConfig(TypeNameCheck.class);
         final String[] expected = {
             "3:7: " + getCheckMessage(MSG_INVALID_PATTERN,
                     "inputHeaderClass", DEFAULT_PATTERN),
@@ -69,8 +67,8 @@ public class TypeNameCheckTest
     public void testClassSpecific()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(TypeNameCheck.class);
-        checkConfig.addAttribute("tokens", TokenUtils.getTokenName(TokenTypes.CLASS_DEF));
+            createModuleConfig(TypeNameCheck.class);
+        checkConfig.addAttribute("tokens", "CLASS_DEF");
         final String[] expected = {
             "3:7: " + getCheckMessage(MSG_INVALID_PATTERN,
                     "inputHeaderClass", DEFAULT_PATTERN),
@@ -82,8 +80,8 @@ public class TypeNameCheckTest
     public void testInterfaceSpecific()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(TypeNameCheck.class);
-        checkConfig.addAttribute("tokens", TokenUtils.getTokenName(TokenTypes.INTERFACE_DEF));
+            createModuleConfig(TypeNameCheck.class);
+        checkConfig.addAttribute("tokens", "INTERFACE_DEF");
         final String[] expected = {
             "5:22: " + getCheckMessage(MSG_INVALID_PATTERN,
                     "inputHeaderInterface", DEFAULT_PATTERN),
@@ -95,8 +93,8 @@ public class TypeNameCheckTest
     public void testEnumSpecific()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(TypeNameCheck.class);
-        checkConfig.addAttribute("tokens", TokenUtils.getTokenName(TokenTypes.ENUM_DEF));
+            createModuleConfig(TypeNameCheck.class);
+        checkConfig.addAttribute("tokens", "ENUM_DEF");
         final String[] expected = {
             "7:17: " + getCheckMessage(MSG_INVALID_PATTERN,
                     "inputHeaderEnum", DEFAULT_PATTERN),
@@ -108,8 +106,8 @@ public class TypeNameCheckTest
     public void testAnnotationSpecific()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(TypeNameCheck.class);
-        checkConfig.addAttribute("tokens", TokenUtils.getTokenName(TokenTypes.ANNOTATION_DEF));
+            createModuleConfig(TypeNameCheck.class);
+        checkConfig.addAttribute("tokens", "ANNOTATION_DEF");
         final String[] expected = {
             "9:23: " + getCheckMessage(MSG_INVALID_PATTERN,
                 "inputHeaderAnnotation", DEFAULT_PATTERN),

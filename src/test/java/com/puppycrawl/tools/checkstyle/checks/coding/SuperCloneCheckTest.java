@@ -20,12 +20,21 @@
 package com.puppycrawl.tools.checkstyle.checks.coding;
 
 import static com.puppycrawl.tools.checkstyle.checks.coding.AbstractSuperCheck.MSG_KEY;
+import static org.junit.Assert.assertTrue;
+
+import java.io.File;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Test;
 
 import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
+import com.puppycrawl.tools.checkstyle.api.DetailAST;
+import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+import com.puppycrawl.tools.checkstyle.internal.utils.TestUtil;
 
 public class SuperCloneCheckTest
     extends AbstractModuleTestSupport {
@@ -37,7 +46,7 @@ public class SuperCloneCheckTest
     @Test
     public void testIt() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(SuperCloneCheck.class);
+            createModuleConfig(SuperCloneCheck.class);
         final String[] expected = {
             "27:19: " + getCheckMessage(MSG_KEY, "clone", "super.clone"),
             "35:19: " + getCheckMessage(MSG_KEY, "clone", "super.clone"),
@@ -49,7 +58,7 @@ public class SuperCloneCheckTest
     @Test
     public void testAnotherInputFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(SuperCloneCheck.class);
+            createModuleConfig(SuperCloneCheck.class);
         final String[] expected = {
             "9:17: " + getCheckMessage(MSG_KEY, "clone", "super.clone"),
         };
@@ -59,8 +68,30 @@ public class SuperCloneCheckTest
     @Test
     public void testTokensNotNull() {
         final SuperCloneCheck check = new SuperCloneCheck();
-        Assert.assertNotNull(check.getAcceptableTokens());
-        Assert.assertNotNull(check.getDefaultTokens());
-        Assert.assertNotNull(check.getRequiredTokens());
+        Assert.assertNotNull("Acceptable tokens should not be null", check.getAcceptableTokens());
+        Assert.assertNotNull("Default tokens should not be null", check.getDefaultTokens());
+        Assert.assertNotNull("Required tokens should not be null", check.getRequiredTokens());
+    }
+
+    /**
+     * We cannot reproduce situation when visitToken is called and leaveToken is not.
+     * So, we have to use reflection to be sure that even in such situation
+     * state of the field will be cleared.
+     *
+     * @throws Exception when code tested throws exception
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testClearState() throws Exception {
+        final AbstractSuperCheck check = new SuperCloneCheck();
+        final Optional<DetailAST> methodDef = TestUtil.findTokenInAstByPredicate(
+            TestUtil.parseFile(new File(getPath("InputSuperCloneWithoutWarnings.java"))),
+            ast -> ast.getType() == TokenTypes.METHOD_DEF);
+
+        assertTrue("Ast should contain METHOD_DEF", methodDef.isPresent());
+        assertTrue("State is not cleared on beginTree",
+            TestUtil.isStatefulFieldClearedDuringBeginTree(check, methodDef.get(),
+                "methodStack",
+                methodStack -> ((Collection<Set<String>>) methodStack).isEmpty()));
     }
 }

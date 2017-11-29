@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Set;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -38,6 +39,7 @@ import org.powermock.reflect.Whitebox;
 import org.xml.sax.InputSource;
 
 import com.puppycrawl.tools.checkstyle.AbstractPathTestSupport;
+import com.puppycrawl.tools.checkstyle.TreeWalkerFilter;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.FilterSet;
 
@@ -54,13 +56,13 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
 
     @Override
     protected String getPackageLocation() {
-        return "com/puppycrawl/tools/checkstyle/filters";
+        return "com/puppycrawl/tools/checkstyle/filters/suppressionsloader";
     }
 
     @Test
     public void testNoSuppressions() throws Exception {
         final FilterSet fc =
-            SuppressionsLoader.loadSuppressions(getPath("suppressions_none.xml"));
+            SuppressionsLoader.loadSuppressions(getPath("InputSuppressionsLoaderNone.xml"));
         final FilterSet fc2 = new FilterSet();
         assertEquals("No suppressions should be loaded, but found: " + fc.getFilters().size(),
             fc2, fc);
@@ -116,32 +118,30 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
     @Test
     public void testMultipleSuppression() throws Exception {
         final FilterSet fc =
-            SuppressionsLoader.loadSuppressions(getPath("suppressions_multiple.xml"));
+            SuppressionsLoader.loadSuppressions(getPath("InputSuppressionsLoaderMultiple.xml"));
         final FilterSet fc2 = new FilterSet();
-        final SuppressElement se0 = new SuppressElement("file0");
-        se0.setChecks("check0");
+
+        final SuppressElement se0 =
+                new SuppressElement("file0", "check0", null, null, null);
         fc2.addFilter(se0);
-        final SuppressElement se1 = new SuppressElement("file1");
-        se1.setChecks("check1");
-        se1.setLines("1,2-3");
+        final SuppressElement se1 =
+                new SuppressElement("file1", "check1", null, "1,2-3", null);
         fc2.addFilter(se1);
-        final SuppressElement se2 = new SuppressElement("file2");
-        se2.setChecks("check2");
-        se2.setColumns("1,2-3");
+        final SuppressElement se2 =
+                new SuppressElement("file2", "check2", null, null, "1,2-3");
         fc2.addFilter(se2);
-        final SuppressElement se3 = new SuppressElement("file3");
-        se3.setChecks("check3");
-        se3.setLines("1,2-3");
-        se3.setColumns("1,2-3");
+        final SuppressElement se3 =
+                new SuppressElement("file3", "check3", null, "1,2-3", "1,2-3");
         fc2.addFilter(se3);
         assertEquals("Multiple suppressions were loaded incorrectly", fc2, fc);
     }
 
     @Test
     public void testNoFile() throws IOException {
-        final String fn = getPath("suppressions_no_file.xml");
+        final String fn = getPath("InputSuppressionsLoaderNoFile.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
             final String messageStart = "Unable to parse " + fn;
@@ -156,9 +156,10 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
 
     @Test
     public void testNoCheck() throws IOException {
-        final String fn = getPath("suppressions_no_check.xml");
+        final String fn = getPath("InputSuppressionsLoaderNoCheck.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
             final String messageStart = "Unable to parse " + fn;
@@ -173,9 +174,10 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
 
     @Test
     public void testBadInt() throws IOException {
-        final String fn = getPath("suppressions_bad_int.xml");
+        final String fn = getPath("InputSuppressionsLoaderBadInt.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
             assertTrue(
@@ -232,7 +234,7 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
             loaderClass.getDeclaredMethod("loadSuppressions", InputSource.class, String.class);
         loadSuppressions.setAccessible(true);
 
-        final String sourceName = "suppressions_none.xml";
+        final String sourceName = "InputSuppressionsLoaderNone.xml";
         final InputSource inputSource = new InputSource(sourceName);
 
         thrown.expect(CheckstyleException.class);
@@ -251,7 +253,7 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
         final InputSource inputSource = new InputSource();
 
         thrown.expect(CheckstyleException.class);
-        final String sourceName = "suppressions_none.xml";
+        final String sourceName = "InputSuppressionsLoaderNone.xml";
         thrown.expectMessage("Unable to read " + sourceName);
 
         loadSuppressions.invoke(loaderClass, inputSource, sourceName);
@@ -259,9 +261,10 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
 
     @Test
     public void testNoCheckNoId() throws IOException {
-        final String fn = getPath("suppressions_no_check_and_id.xml");
+        final String fn = getPath("InputSuppressionsLoaderNoCheckAndId.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
             assertEquals("Invalid error message",
@@ -272,7 +275,7 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
 
     @Test
     public void testNoCheckYesId() throws Exception {
-        final String fn = getPath("suppressions_id.xml");
+        final String fn = getPath("InputSuppressionsLoaderId.xml");
         final FilterSet set = SuppressionsLoader.loadSuppressions(fn);
 
         assertEquals("Invalid number of filters", 1, set.getFilters().size());
@@ -280,9 +283,10 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
 
     @Test
     public void testInvalidFileFormat() throws IOException {
-        final String fn = getPath("suppressions_invalid_file.xml");
+        final String fn = getPath("InputSuppressionsLoaderInvalidFile.xml");
         try {
             SuppressionsLoader.loadSuppressions(fn);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
             assertEquals("Invalid error message",
@@ -294,7 +298,7 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
     @Test
     public void testLoadFromClasspath() throws Exception {
         final FilterSet fc =
-            SuppressionsLoader.loadSuppressions(getPath("suppressions_none.xml"));
+            SuppressionsLoader.loadSuppressions(getPath("InputSuppressionsLoaderNone.xml"));
         final FilterSet fc2 = new FilterSet();
         assertEquals("Suppressions were not loaded", fc2, fc);
     }
@@ -302,10 +306,57 @@ public class SuppressionsLoaderTest extends AbstractPathTestSupport {
     @Test
     public void testSettingModuleId() throws Exception {
         final FilterSet fc =
-                SuppressionsLoader.loadSuppressions(getPath("suppressions_with_id.xml"));
+                SuppressionsLoader.loadSuppressions(getPath("InputSuppressionsLoaderWithId.xml"));
         final SuppressElement suppressElement = (SuppressElement) fc.getFilters().toArray()[0];
 
         final String id = Whitebox.getInternalState(suppressElement, "moduleId");
         assertEquals("Id has to be defined", "someId", id);
+    }
+
+    @Test
+    public void testXpathSuppressions() throws Exception {
+        final String fn = getPath("InputSuppressionsLoaderXpathCorrect.xml");
+        final Set<TreeWalkerFilter> filterSet = SuppressionsLoader.loadXpathSuppressions(fn);
+
+        assertEquals("Invalid number of filters", 1, filterSet.size());
+    }
+
+    @Test
+    public void testXpathInvalidFileFormat() throws IOException {
+        final String fn = getPath("InputSuppressionsLoaderXpathInvalidFile.xml");
+        try {
+            SuppressionsLoader.loadXpathSuppressions(fn);
+            fail("Exception should be thrown");
+        }
+        catch (CheckstyleException ex) {
+            assertEquals("Invalid error message",
+                    "Unable to parse " + fn + " - invalid files or checks format for "
+                            + "suppress-xpath",
+                    ex.getMessage());
+        }
+    }
+
+    @Test
+    public void testXpathNoCheckNoId() throws IOException {
+        final String fn =
+                getPath("InputSuppressionsLoaderXpathNoCheckAndId.xml");
+        try {
+            SuppressionsLoader.loadXpathSuppressions(fn);
+            fail("Exception should be thrown");
+        }
+        catch (CheckstyleException ex) {
+            assertEquals("Invalid error message",
+                    "Unable to parse " + fn + " - missing checks and id attribute for "
+                            + "suppress-xpath",
+                    ex.getMessage());
+        }
+    }
+
+    @Test
+    public void testXpathNoCheckYesId() throws Exception {
+        final String fn = getPath("InputSuppressionsLoaderXpathId.xml");
+        final Set<TreeWalkerFilter> filterSet = SuppressionsLoader.loadXpathSuppressions(fn);
+
+        assertEquals("Invalid number of filters", 1, filterSet.size());
     }
 }

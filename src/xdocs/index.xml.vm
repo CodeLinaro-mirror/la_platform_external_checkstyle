@@ -39,15 +39,6 @@
       </p>
     </section>
 
-    <section name="Development Circle">
-      <p>
-        <b>Releases will happen at the end of each month</b> if functional changes exists in <a href="https://github.com/checkstyle/checkstyle/commits/master">master branch of our repo</a>.
-      </p>
-      <p>
-        Explanation why we do not follow Semantic Versioning is in <a href="https://github.com/checkstyle/checkstyle/issues/3709">issue #3709</a>
-      </p>
-      </section>
-
     <section name="Features">
       <p>
         Checkstyle can check many aspects of your source code.
@@ -94,6 +85,17 @@
       </p>
     </section>
 
+    <section name="Development Circle">
+      <p>
+        <b>Releases will happen at the end of each month</b>
+        if functional changes exists in <a href="https://github.com/checkstyle/checkstyle/commits/master">master branch of our repo</a>.
+        For exact day pelase follow our <a href="https://github.com/checkstyle/checkstyle/milestones">milestones</a>.
+      </p>
+      <p>
+        Explanation why we do not follow Semantic Versioning is in <a href="https://github.com/checkstyle/checkstyle/issues/3709">issue #3709</a>
+      </p>
+    </section>
+
     <section name="Related Tools">
       <p>
         Checkstyle is most useful if you integrate it in your build process or
@@ -121,7 +123,7 @@
               </tr>
               <tr>
                   <td>
-                      <a href="https://bitbucket.org/product/server">Bitbucket Server</a>
+                      <a href="https://www.atlassian.com/software/bitbucket/server">Bitbucket Server</a>
                   </td>
                   <td>Stephan Bechter</td>
                   <td>
@@ -192,6 +194,16 @@
                       and
                       <a href="http://sevntu-checkstyle.github.io/sevntu.checkstyle/">Blog</a>
                       .
+                  </td>
+              </tr>
+              <tr>
+                  <td><a href="https://eclipse.org">Eclipse/RAD/RDz</a></td>
+                  <td>Jan Burkhardt</td>
+                  <td>
+                      <a href="https://github.com/bjrke/JSR305CheckstylePlugin">Project Page</a>
+                  </td>
+                  <td>
+                      Extension for Eclipse-CS plugin which ensures nullness annotations on methods and constructors (JSR305).
                   </td>
               </tr>
               <tr>
@@ -277,9 +289,9 @@
                   <td>Provides quality assurance features.</td>
               </tr>
               <tr>
-                  <td><a href="http://www.jarchitect.com/">JArchitect</a></td>
+                  <td><a href="https://www.jarchitect.com">JArchitect</a></td>
                   <td/>
-                  <td><a href="http://www.jarchitect.com/">JArchitect Home Page</a></td>
+                  <td><a href="https://www.jarchitect.com">JArchitect Home Page</a></td>
                   <td>Imports XML result files from CheckStyle.</td>
               </tr>
               <tr>
@@ -293,6 +305,12 @@
                   <td>Stefan Niederhauser</td>
                   <td><a href="https://github.com/nidi3/code-assert#checkstyle-checks">code-assert</a></td>
                   <td>Assert that the java code of a project satisfies certain checks. Launch checkstyle validation from UTs</td>
+              </tr>
+              <tr>
+                  <td><a href="http://jdee.sourceforge.net/">Emacs JDE</a></td>
+                  <td>Markus Mohnen</td>
+                  <td>Part of the standard JDEE distribution - <a href="https://github.com/jdee-emacs/jdee"/></td>
+                  <td><a href="https://github.com/jdee-emacs/jdee/blob/master/jdee-checkstyle.el">configuration could be seen at jdee-checkstyle.el</a></td>
               </tr>
           </table>
       </subsection>
@@ -348,15 +366,9 @@
                   <td/>
               </tr>
               <tr>
-                  <td><a href="http://jdee.sourceforge.net/">Emacs JDE</a></td>
-                  <td>Markus Mohnen</td>
-                  <td>Part of the standard JDEE distribution</td>
-                  <td/>
-              </tr>
-              <tr>
-                  <td><a href="http://www.vim.org">Vim editor</a></td>
+                  <td><a href="https://vim.sourceforge.io/">Vim editor</a></td>
                   <td>Xandy Johnson</td>
-                  <td><a href="http://vim.sourceforge.net/scripts/script.php?script_id=448">Plugin Homepage</a></td>
+                  <td><a href="https://vim.sourceforge.io/scripts/script.php?script_id=448">Plugin Homepage</a></td>
                   <td>Vim file-type plug-in</td>
               </tr>
           </table>

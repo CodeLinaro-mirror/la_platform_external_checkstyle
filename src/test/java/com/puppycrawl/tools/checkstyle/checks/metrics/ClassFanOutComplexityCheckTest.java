@@ -41,7 +41,7 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void test() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassFanOutComplexityCheck.class);
+            createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
 
@@ -56,12 +56,12 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testExcludedPackagesDirectPackages() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassFanOutComplexityCheck.class);
+            createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
-            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.c,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.b");
+            "com.puppycrawl.tools.checkstyle.checks.metrics.classfanoutcomplexity.inputs.c,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classfanoutcomplexity.inputs.b");
 
         final String[] expected = {
             "8:1: " + getCheckMessage(MSG_KEY, 2, 0),
@@ -74,7 +74,7 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testExcludedPackagesCommonPackages() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassFanOutComplexityCheck.class);
+            createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
@@ -92,7 +92,7 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testExcludedPackagesCommonPackagesWithEndingDot() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassFanOutComplexityCheck.class);
+            createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
@@ -118,14 +118,15 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testExcludedPackagesAllIgnored() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassFanOutComplexityCheck.class);
+            createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
-            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.aa,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.ab,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.b,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.c");
+            "com.puppycrawl.tools.checkstyle.checks.metrics.classfanoutcomplexity.inputs.a.aa,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classfanoutcomplexity."
+                    + "inputs.a.ab,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classfanoutcomplexity.inputs.b,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classfanoutcomplexity.inputs.c");
 
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig,
@@ -135,7 +136,7 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void test15() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassFanOutComplexityCheck.class);
+            createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
 
@@ -147,7 +148,7 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testDefaultConfiguration() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassFanOutComplexityCheck.class);
+            createModuleConfig(ClassFanOutComplexityCheck.class);
 
         createChecker(checkConfig);
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
@@ -170,14 +171,14 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
             TokenTypes.LITERAL_THROWS,
             TokenTypes.ANNOTATION_DEF,
         };
-        Assert.assertNotNull(actual);
-        Assert.assertArrayEquals(expected, actual);
+        Assert.assertNotNull("Acceptable tokens should not be null", actual);
+        Assert.assertArrayEquals("Invalid acceptable tokens", expected, actual);
     }
 
     @Test
     public void testRegularExpression() throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(ClassFanOutComplexityCheck.class);
+                createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludeClassesRegexps", "^Inner.*");
@@ -193,7 +194,7 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testEmptyRegularExpression() throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(ClassFanOutComplexityCheck.class);
+                createModuleConfig(ClassFanOutComplexityCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludeClassesRegexps", "");
@@ -204,5 +205,16 @@ public class ClassFanOutComplexityCheckTest extends AbstractModuleTestSupport {
         };
 
         verify(checkConfig, getPath("InputClassFanOutComplexity.java"), expected);
+    }
+
+    @Test
+    public void testWithMultiDimensionalArray() throws Exception {
+        final DefaultConfiguration moduleConfig =
+                createModuleConfig(ClassFanOutComplexityCheck.class);
+        moduleConfig.addAttribute("max", "0");
+
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+        verify(moduleConfig,
+                getPath("InputClassFanOutComplexityMultiDimensionalArray.java"), expected);
     }
 }

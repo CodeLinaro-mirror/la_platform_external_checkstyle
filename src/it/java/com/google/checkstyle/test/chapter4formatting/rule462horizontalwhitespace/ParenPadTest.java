@@ -19,21 +19,17 @@
 
 package com.google.checkstyle.test.chapter4formatting.rule462horizontalwhitespace;
 
-import java.io.File;
-import java.io.IOException;
-
 import org.junit.Test;
 
-import com.google.checkstyle.test.base.BaseCheckTestSupport;
+import com.google.checkstyle.test.base.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
 import com.puppycrawl.tools.checkstyle.checks.whitespace.ParenPadCheck;
 
-public class ParenPadTest extends BaseCheckTestSupport {
+public class ParenPadTest extends AbstractModuleTestSupport {
 
     @Override
-    protected String getPath(String fileName) throws IOException {
-        return super.getPath("chapter4formatting" + File.separator + "rule462horizontalwhitespace"
-                + File.separator + fileName);
+    protected String getPackageLocation() {
+        return "com/google/checkstyle/test/chapter4formatting/rule462horizontalwhitespace";
     }
 
     @Test
@@ -162,8 +158,10 @@ public class ParenPadTest extends BaseCheckTestSupport {
             "212:49: " + getCheckMessage(clazz, messageKeyFollowed, "("),
             "212:51: " + getCheckMessage(clazz, messageKeyPreceded, ")"),
             "212:53: " + getCheckMessage(clazz, messageKeyPreceded, ")"),
+            "220:36: " + getCheckMessage(clazz, messageKeyPreceded, ")"),
+            "221:60: " + getCheckMessage(clazz, messageKeyPreceded, ")"),
         };
-        final Configuration checkConfig = getCheckConfig("ParenPad");
+        final Configuration checkConfig = getModuleConfig("ParenPad");
         final String filePath = getPath("InputParenPad.java");
 
         final Integer[] warnList = getLinesWithWarn(filePath);

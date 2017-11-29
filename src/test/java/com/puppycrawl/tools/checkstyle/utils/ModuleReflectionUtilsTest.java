@@ -19,8 +19,10 @@
 
 package com.puppycrawl.tools.checkstyle.utils;
 
-import static com.puppycrawl.tools.checkstyle.internal.TestUtils.assertUtilsClassHasPrivateConstructor;
+import static com.puppycrawl.tools.checkstyle.internal.utils.TestUtil.isUtilsClassHasPrivateConstructor;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -28,6 +30,9 @@ import java.util.List;
 
 import org.junit.Test;
 
+import com.puppycrawl.tools.checkstyle.DefaultLogger;
+import com.puppycrawl.tools.checkstyle.TreeWalkerAuditEvent;
+import com.puppycrawl.tools.checkstyle.TreeWalkerFilter;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
 import com.puppycrawl.tools.checkstyle.api.AuditEvent;
@@ -43,78 +48,117 @@ public class ModuleReflectionUtilsTest {
 
     @Test
     public void testIsProperUtilsClass() throws ReflectiveOperationException {
-        assertUtilsClassHasPrivateConstructor(ModuleReflectionUtils.class);
+        assertTrue("Constructor is not private",
+                isUtilsClassHasPrivateConstructor(ModuleReflectionUtils.class, true));
     }
 
     @Test
     public void testIsCheckstyleModule() {
-        assertTrue(ModuleReflectionUtils.isCheckstyleModule(CheckClass.class));
-        assertTrue(ModuleReflectionUtils.isCheckstyleModule(FileSetModuleClass.class));
-        assertTrue(ModuleReflectionUtils.isCheckstyleModule(FilterClass.class));
-        assertTrue(ModuleReflectionUtils.isCheckstyleModule(FileFilterModuleClass.class));
-        assertTrue(ModuleReflectionUtils.isCheckstyleModule(RootModuleClass.class));
+        assertTrue("Should return true when checkstyle module is passed",
+                ModuleReflectionUtils.isCheckstyleModule(CheckClass.class));
+        assertTrue("Should return true when checkstyle module is passed",
+                ModuleReflectionUtils.isCheckstyleModule(FileSetModuleClass.class));
+        assertTrue("Should return true when checkstyle module is passed",
+                ModuleReflectionUtils.isCheckstyleModule(FilterClass.class));
+        assertTrue("Should return true when checkstyle module is passed",
+                ModuleReflectionUtils.isCheckstyleModule(TreeWalkerFilterClass.class));
+        assertTrue("Should return true when checkstyle module is passed",
+                ModuleReflectionUtils.isCheckstyleModule(FileFilterModuleClass.class));
+        assertTrue("Should return true when checkstyle module is passed",
+                ModuleReflectionUtils.isCheckstyleModule(AuditListenerClass.class));
+        assertTrue("Should return true when checkstyle module is passed",
+                ModuleReflectionUtils.isCheckstyleModule(RootModuleClass.class));
     }
 
     @Test
     public void testIsValidCheckstyleClass() {
-        assertTrue(ModuleReflectionUtils.isValidCheckstyleClass(ValidCheckstyleClass.class));
-        assertFalse(ModuleReflectionUtils
+        assertTrue("Should return true when valid checkstyle class is passed",
+                ModuleReflectionUtils.isValidCheckstyleClass(ValidCheckstyleClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils
                 .isValidCheckstyleClass(InvalidNonAutomaticBeanClass.class));
-        assertFalse(ModuleReflectionUtils.isValidCheckstyleClass(AbstractInvalidClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isValidCheckstyleClass(AbstractInvalidClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils
+                        .isValidCheckstyleClass(InvalidNonDefaultConstructorClass.class));
     }
 
     @Test
     public void testIsCheckstyleCheck() {
-        assertTrue(ModuleReflectionUtils.isCheckstyleCheck(CheckClass.class));
-        assertFalse(ModuleReflectionUtils.isCheckstyleCheck(NotCheckstyleCheck.class));
+        assertTrue("Should return true when valid checkstyle check is passed",
+                ModuleReflectionUtils.isCheckstyleCheck(CheckClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isCheckstyleCheck(NotCheckstyleCheck.class));
     }
 
     @Test
     public void testIsFileSetModule() {
-        assertTrue(ModuleReflectionUtils.isFileSetModule(FileSetModuleClass.class));
-        assertFalse(ModuleReflectionUtils.isFileSetModule(NotCheckstyleCheck.class));
+        assertTrue("Should return true when valid checkstyle file set module is passed",
+                ModuleReflectionUtils.isFileSetModule(FileSetModuleClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isFileSetModule(NotCheckstyleCheck.class));
     }
 
     @Test
     public void testIsFilterModule() {
-        assertTrue(ModuleReflectionUtils.isFilterModule(FilterClass.class));
-        assertFalse(ModuleReflectionUtils.isFilterModule(NotCheckstyleCheck.class));
+        assertTrue("Should return true when valid checkstyle filter module is passed",
+                ModuleReflectionUtils.isFilterModule(FilterClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isFilterModule(NotCheckstyleCheck.class));
     }
 
     @Test
     public void testIsFileFilterModule() {
-        assertTrue(ModuleReflectionUtils.isFileFilterModule(FileFilterModuleClass.class));
-        assertFalse(ModuleReflectionUtils.isFileFilterModule(NotCheckstyleCheck.class));
+        assertTrue("Should return true when valid checkstyle file filter module is passed",
+                ModuleReflectionUtils.isFileFilterModule(FileFilterModuleClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isFileFilterModule(NotCheckstyleCheck.class));
+    }
+
+    @Test
+    public void testIsTreeWalkerFilterModule() {
+        assertTrue("Should return true when valid checkstyle TreeWalker filter module is passed",
+                ModuleReflectionUtils.isTreeWalkerFilterModule(TreeWalkerFilterClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isTreeWalkerFilterModule(NotCheckstyleCheck.class));
+    }
+
+    @Test
+    public void testIsAuditListener() {
+        assertTrue("Should return true when valid checkstyle AuditListener module is passed",
+                ModuleReflectionUtils.isAuditListener(DefaultLogger.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isAuditListener(NotCheckstyleCheck.class));
     }
 
     @Test
     public void testIsRootModule() {
-        assertTrue(ModuleReflectionUtils.isRootModule(RootModuleClass.class));
-        assertFalse(ModuleReflectionUtils.isRootModule(NotCheckstyleCheck.class));
+        assertTrue("Should return true when valid checkstyle root module is passed",
+                ModuleReflectionUtils.isRootModule(RootModuleClass.class));
+        assertFalse("Should return false when invalid class is passed",
+                ModuleReflectionUtils.isRootModule(NotCheckstyleCheck.class));
     }
 
+    @Test
+    public void testKeepEclipseHappy() {
+        final InvalidNonDefaultConstructorClass test = new InvalidNonDefaultConstructorClass(0);
+        assertNotNull("should use constructor", test);
+        assertEquals("should use field", 1, test.getField());
+    }
+
+    /** @noinspection SuperClassHasFrequentlyUsedInheritors */
     private static class ValidCheckstyleClass extends AutomaticBean {
-        protected ValidCheckstyleClass() {
-            //keep pmd calm and happy
-        }
+        // empty, use default constructor
     }
 
     private static class InvalidNonAutomaticBeanClass {
-        protected InvalidNonAutomaticBeanClass() {
-            //keep pmd calm and happy
-        }
+        // empty, use default constructor
     }
 
-    /** @noinspection AbstractClassWithOnlyOneDirectInheritor */
+    /** @noinspection AbstractClassNeverImplemented */
     private abstract static class AbstractInvalidClass extends AutomaticBean {
         public abstract void method();
-    }
-
-    private static class DummyClass extends AbstractInvalidClass {
-        @Override
-        public void method() {
-            //keep pmd calm and happy
-        }
     }
 
     private static class CheckClass extends AbstractCheck {
@@ -178,9 +222,68 @@ public class ModuleReflectionUtilsTest {
         }
     }
 
+    private static class TreeWalkerFilterClass extends AutomaticBean implements TreeWalkerFilter {
+        @Override
+        public boolean accept(TreeWalkerAuditEvent treeWalkerAuditEvent) {
+            return false;
+        }
+    }
+
+    private static class AuditListenerClass extends AutomaticBean implements AuditListener {
+
+        @Override
+        public void auditStarted(AuditEvent event) {
+            //dummy method
+        }
+
+        @Override
+        public void auditFinished(AuditEvent event) {
+            //dummy method
+        }
+
+        @Override
+        public void fileStarted(AuditEvent event) {
+            //dummy method
+        }
+
+        @Override
+        public void fileFinished(AuditEvent event) {
+            //dummy method
+        }
+
+        @Override
+        public void addError(AuditEvent event) {
+            //dummy method
+        }
+
+        @Override
+        public void addException(AuditEvent event, Throwable throwable) {
+            //dummy method
+        }
+    }
+
     private static class NotCheckstyleCheck {
-        protected NotCheckstyleCheck() {
+        // empty, use default constructor
+    }
+
+    private static class InvalidNonDefaultConstructorClass extends AutomaticBean {
+        private int field;
+
+        protected InvalidNonDefaultConstructorClass(int data) {
             //keep pmd calm and happy
+            field = 0;
+            method(data);
+        }
+
+        public final void method(int data) {
+            field++;
+            if (data > 0) {
+                method(data - 1);
+            }
+        }
+
+        public int getField() {
+            return field;
         }
     }
 }

@@ -29,6 +29,7 @@ import java.io.InputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import org.junit.Test;
@@ -106,7 +107,8 @@ public class AstRegressionTest extends AbstractTreeTestSupport {
         final Class<?> clss = GeneratedJavaLexer.class;
         final Constructor<?> constructor = clss.getDeclaredConstructor(InputStream.class);
 
-        assertNotNull(constructor.newInstance((InputStream) null));
+        assertNotNull("InputStream should not be null",
+                constructor.newInstance((InputStream) null));
     }
 
     @Test
@@ -115,7 +117,8 @@ public class AstRegressionTest extends AbstractTreeTestSupport {
         final Constructor<?> constructor = clss
                 .getDeclaredConstructor(ParserSharedInputState.class);
 
-        assertNotNull(constructor.newInstance((ParserSharedInputState) null));
+        assertNotNull("ParserSharedInputState should not be null",
+                constructor.newInstance((ParserSharedInputState) null));
     }
 
     @Test
@@ -123,7 +126,8 @@ public class AstRegressionTest extends AbstractTreeTestSupport {
         final Class<?> clss = GeneratedJavaRecognizer.class;
         final Constructor<?> constructor = clss.getDeclaredConstructor(TokenBuffer.class);
 
-        assertNotNull(constructor.newInstance((TokenBuffer) null));
+        assertNotNull("TokenBuffer should not be null",
+                constructor.newInstance((TokenBuffer) null));
     }
 
     @Test
@@ -134,19 +138,25 @@ public class AstRegressionTest extends AbstractTreeTestSupport {
         verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "\r\r");
         verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "\r");
         verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "\u000c\f");
-        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "// \n", true);
-        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "// \r", true);
-        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "// \r\n", true);
-        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "/* \n */", true);
-        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "/* \r\n */", true);
+        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "// \n",
+                AstTreeStringPrinter.PrintOptions.WITH_COMMENTS);
+        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "// \r",
+                AstTreeStringPrinter.PrintOptions.WITH_COMMENTS);
+        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "// \r\n",
+                AstTreeStringPrinter.PrintOptions.WITH_COMMENTS);
+        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "/* \n */",
+                AstTreeStringPrinter.PrintOptions.WITH_COMMENTS);
+        verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "/* \r\n */",
+                AstTreeStringPrinter.PrintOptions.WITH_COMMENTS);
         verifyAstRaw(getPath("InputRegressionEmptyAst.txt"), "/* \r" + "\u0000\u0000" + " */",
-            true);
+                AstTreeStringPrinter.PrintOptions.WITH_COMMENTS);
     }
 
     @Test
     public void testNewlineCr() throws Exception {
         verifyAst(getPath("InputNewlineCrAtEndOfFileAst.txt"),
-                getPath("InputAstRegressionNewlineCrAtEndOfFile.java"), true);
+                getPath("InputAstRegressionNewlineCrAtEndOfFile.java"),
+                AstTreeStringPrinter.PrintOptions.WITH_COMMENTS);
     }
 
     @Test
@@ -200,14 +210,16 @@ public class AstRegressionTest extends AbstractTreeTestSupport {
 
     private static void verifyAstRaw(String expectedTextPrintFileName, String actualJava)
             throws Exception {
-        verifyAstRaw(expectedTextPrintFileName, actualJava, false);
+        verifyAstRaw(expectedTextPrintFileName, actualJava,
+                AstTreeStringPrinter.PrintOptions.WITHOUT_COMMENTS);
     }
 
     private static void verifyAstRaw(String expectedTextPrintFileName, String actualJava,
-            boolean withComments) throws Exception {
+            AstTreeStringPrinter.PrintOptions withComments) throws Exception {
         final File expectedFile = new File(expectedTextPrintFileName);
         final String expectedContents = new FileText(expectedFile, System.getProperty(
-                "file.encoding", "UTF-8")).getFullText().toString().replace("\r", "");
+                "file.encoding", StandardCharsets.UTF_8.name()))
+                .getFullText().toString().replace("\r", "");
 
         final FileText actualFileContents = new FileText(new File(""),
                 Arrays.asList(actualJava.split("\\n|\\r\\n?")));
@@ -239,7 +251,7 @@ public class AstRegressionTest extends AbstractTreeTestSupport {
             verify(methodName, false, 1, laResults);
         }
 
-        public static void verify(String methodName, boolean expectPass, int guessing,
+        private static void verify(String methodName, boolean expectPass, int guessing,
                 char... laResults) throws Exception {
             final AssertGeneratedJavaLexer instance = new AssertGeneratedJavaLexer();
             instance.laPosition = 0;

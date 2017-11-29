@@ -44,8 +44,28 @@ import com.google.common.collect.MapDifference;
 import com.google.common.collect.Maps;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
 import com.puppycrawl.tools.checkstyle.api.LocalizedMessage;
+import com.puppycrawl.tools.checkstyle.internal.utils.BriefUtLogger;
+import com.puppycrawl.tools.checkstyle.utils.ModuleReflectionUtils;
 
 public abstract class AbstractModuleTestSupport extends AbstractPathTestSupport {
+
+    /**
+     * Enum to specify options for checker creation.
+     */
+    public enum ModuleCreationOption {
+        /**
+         * Points that the module configurations
+         * has to be added under {@link TreeWalker}.
+         */
+        IN_TREEWALKER,
+        /**
+         * Points that checker will be created as
+         * a root of default configuration.
+         */
+        IN_CHECKER
+    }
+
+    private static final String ROOT_MODULE_NAME = "root";
 
     private final ByteArrayOutputStream stream = new ByteArrayOutputStream();
 
@@ -65,41 +85,94 @@ public abstract class AbstractModuleTestSupport extends AbstractPathTestSupport 
         return new BriefUtLogger(stream);
     }
 
-    protected static DefaultConfiguration createCheckConfig(Class<?> clazz) {
+    protected static DefaultConfiguration createModuleConfig(Class<?> clazz) {
         return new DefaultConfiguration(clazz.getName());
     }
 
     /**
      * Creates {@link Checker} instance based on the given {@link Configuration} instance.
-     * @param checkConfig {@link Configuration} instance.
+     * @param moduleConfig {@link Configuration} instance.
      * @return {@link Checker} instance based on the given {@link Configuration} instance.
      * @throws Exception if an exception occurs during checker configuration.
      */
-    public Checker createChecker(Configuration checkConfig)
+    public Checker createChecker(Configuration moduleConfig)
             throws Exception {
-        final DefaultConfiguration dc = createCheckerConfig(checkConfig);
+        ModuleCreationOption moduleCreationOption = ModuleCreationOption.IN_CHECKER;
+
+        final String moduleName = moduleConfig.getName();
+        if (!ROOT_MODULE_NAME.equals(moduleName)) {
+            try {
+                final Class<?> moduleClass = Class.forName(moduleName);
+                if (ModuleReflectionUtils.isCheckstyleCheck(moduleClass)
+                        || ModuleReflectionUtils.isTreeWalkerFilterModule(moduleClass)) {
+                    moduleCreationOption = ModuleCreationOption.IN_TREEWALKER;
+                }
+            }
+            catch (ClassNotFoundException ignore) {
+                // ignore exception, assume it is not part of TreeWalker
+            }
+        }
+
+        return createChecker(moduleConfig, moduleCreationOption);
+    }
+
+    /**
+     * Creates {@link Checker} instance based on the given {@link Configuration} instance.
+     * @param moduleConfig {@link Configuration} instance.
+     * @param moduleCreationOption {@code IN_TREEWALKER} if the {@code moduleConfig} should be added
+*                                              under {@link TreeWalker}.
+     * @return {@link Checker} instance based on the given {@link Configuration} instance.
+     * @throws Exception if an exception occurs during checker configuration.
+     */
+    public Checker createChecker(Configuration moduleConfig,
+                                 ModuleCreationOption moduleCreationOption)
+            throws Exception {
         final Checker checker = new Checker();
         checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        checker.configure(dc);
+
+        if (moduleCreationOption == ModuleCreationOption.IN_TREEWALKER) {
+            final Configuration dc = createTreeWalkerConfig(moduleConfig);
+            checker.configure(dc);
+        }
+        else if (ROOT_MODULE_NAME.equals(moduleConfig.getName())) {
+            checker.configure(moduleConfig);
+        }
+        else {
+            final Configuration dc = createRootConfig(moduleConfig);
+            checker.configure(dc);
+        }
         checker.addListener(new BriefUtLogger(stream));
         return checker;
     }
 
     /**
-     * Creates {@link DefaultConfiguration} for the {@link Checker}
+     * Creates {@link DefaultConfiguration} for the {@link TreeWalker}
      * based on the given {@link Configuration} instance.
      * @param config {@link Configuration} instance.
-     * @return {@link DefaultConfiguration} for the {@link Checker}
+     * @return {@link DefaultConfiguration} for the {@link TreeWalker}
      * based on the given {@link Configuration} instance.
      */
-    protected DefaultConfiguration createCheckerConfig(Configuration config) {
+    protected DefaultConfiguration createTreeWalkerConfig(Configuration config) {
         final DefaultConfiguration dc =
                 new DefaultConfiguration("configuration");
-        final DefaultConfiguration twConf = createCheckConfig(TreeWalker.class);
+        final DefaultConfiguration twConf = createModuleConfig(TreeWalker.class);
         // make sure that the tests always run with this charset
-        dc.addAttribute("charset", "UTF-8");
+        dc.addAttribute("charset", StandardCharsets.UTF_8.name());
         dc.addChild(twConf);
         twConf.addChild(config);
+        return dc;
+    }
+
+    /**
+     * Creates {@link DefaultConfiguration} for the given {@link Configuration} instance.
+     * @param config {@link Configuration} instance.
+     * @return {@link DefaultConfiguration} for the given {@link Configuration} instance.
+     */
+    protected DefaultConfiguration createRootConfig(Configuration config) {
+        final DefaultConfiguration dc = new DefaultConfiguration(ROOT_MODULE_NAME);
+        if (config != null) {
+            dc.addChild(config);
+        }
         return dc;
     }
 
@@ -134,7 +207,7 @@ public abstract class AbstractModuleTestSupport extends AbstractPathTestSupport 
      * Performs verification of the file with the given file name. Uses specified configuration.
      * Expected messages are represented by the array of strings.
      * This implementation uses overloaded
-     * {@link BaseCheckTestSupport#verify(Checker, File[], String, String...)} method inside.
+     * {@link AbstractModuleTestSupport#verify(Checker, File[], String, String...)} method inside.
      * @param aConfig configuration.
      * @param fileName file name to verify.
      * @param expected an array of expected messages.
@@ -150,7 +223,7 @@ public abstract class AbstractModuleTestSupport extends AbstractPathTestSupport 
      * Uses provided {@link Checker} instance.
      * Expected messages are represented by the array of strings.
      * This implementation uses overloaded
-     * {@link BaseCheckTestSupport#verify(Checker, String, String, String...)} method inside.
+     * {@link AbstractModuleTestSupport#verify(Checker, String, String, String...)} method inside.
      * @param checker {@link Checker} instance.
      * @param fileName file name to verify.
      * @param expected an array of expected messages.
@@ -166,7 +239,7 @@ public abstract class AbstractModuleTestSupport extends AbstractPathTestSupport 
      * Uses provided {@link Checker} instance.
      * Expected messages are represented by the array of strings.
      * This implementation uses overloaded
-     * {@link BaseCheckTestSupport#verify(Checker, File[], String, String...)} method inside.
+     * {@link AbstractModuleTestSupport#verify(Checker, File[], String, String...)} method inside.
      * @param checker {@link Checker} instance.
      * @param processedFilename file name to verify.
      * @param messageFileName message file name.
@@ -249,7 +322,7 @@ public abstract class AbstractModuleTestSupport extends AbstractPathTestSupport 
         final Map<String, MapDifference.ValueDifference<List<String>>> differingViolations =
                 violationDifferences.entriesDiffering();
 
-        final StringBuilder message = new StringBuilder();
+        final StringBuilder message = new StringBuilder(256);
         if (!missingViolations.isEmpty()) {
             message.append("missing violations: ").append(missingViolations);
         }

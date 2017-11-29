@@ -21,6 +21,7 @@ package com.puppycrawl.tools.checkstyle;
 
 import static com.puppycrawl.tools.checkstyle.checks.naming.AbstractNameCheck.MSG_INVALID_PATTERN;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -29,7 +30,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -43,7 +46,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.mockito.internal.util.Checks;
-import org.mockito.internal.util.reflection.Whitebox;
+import org.powermock.reflect.Whitebox;
 
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
@@ -60,17 +63,24 @@ import com.puppycrawl.tools.checkstyle.checks.naming.ConstantNameCheck;
 import com.puppycrawl.tools.checkstyle.checks.naming.MemberNameCheck;
 import com.puppycrawl.tools.checkstyle.checks.naming.TypeNameCheck;
 import com.puppycrawl.tools.checkstyle.filters.SuppressionCommentFilter;
-import com.puppycrawl.tools.checkstyle.internal.TestUtils;
+import com.puppycrawl.tools.checkstyle.filters.SuppressionXpathFilter;
+import com.puppycrawl.tools.checkstyle.internal.utils.TestUtil;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
-public class TreeWalkerTest extends BaseCheckTestSupport {
+public class TreeWalkerTest extends AbstractModuleTestSupport {
+
     @Rule
     public final TemporaryFolder temporaryFolder = new TemporaryFolder();
+
+    @Override
+    protected String getPackageLocation() {
+        return "com/puppycrawl/tools/checkstyle/treewalker";
+    }
 
     @Test
     public void testProperFileExtension() throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(ConstantNameCheck.class);
+                createModuleConfig(ConstantNameCheck.class);
         final File file = temporaryFolder.newFile("file.java");
         try (Writer writer = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
@@ -87,7 +97,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testImproperFileExtension() throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(ConstantNameCheck.class);
+                createModuleConfig(ConstantNameCheck.class);
         final File file = temporaryFolder.newFile("file.pdf");
         try (BufferedWriter writer = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
@@ -102,12 +112,12 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     public void testAcceptableTokens()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(HiddenFieldCheck.class);
+            createModuleConfig(HiddenFieldCheck.class);
         checkConfig.addAttribute("tokens", "VARIABLE_DEF, ENUM_DEF, CLASS_DEF, METHOD_DEF,"
                 + "IMPORT");
         try {
             final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-            verify(checkConfig, getPath("InputMain.java"), expected);
+            verify(checkConfig, getPath("InputTreeWalker.java"), expected);
             fail("CheckstyleException is expected");
         }
         catch (CheckstyleException ex) {
@@ -125,7 +135,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
 
     @Test
     public void testOnEmptyFile() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(HiddenFieldCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(HiddenFieldCheck.class);
         final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
@@ -134,11 +144,12 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
 
     @Test
     public void testWithCheckNotHavingTreeWalkerAsParent() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(JavadocPackageCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(JavadocPackageCheck.class);
 
         try {
             final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-            verify(checkConfig, temporaryFolder.newFile().getPath(), expected);
+            verify(createChecker(checkConfig, ModuleCreationOption.IN_TREEWALKER),
+                    temporaryFolder.newFile().getPath(), expected);
             fail("CheckstyleException is expected");
         }
         catch (CheckstyleException exception) {
@@ -176,19 +187,20 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
         treeWalker.setCacheFile(temporaryFolder.newFile().getPath());
 
         assertEquals("Invalid setter result", 1,
-            Whitebox.getInternalState(treeWalker, "tabWidth"));
+                (int) Whitebox.getInternalState(treeWalker, "tabWidth"));
         assertEquals("Invalid configuration", config,
             Whitebox.getInternalState(treeWalker, "configuration"));
     }
 
     @Test
     public void testForInvalidCheckImplementation() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(BadJavaDocCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(BadJavaDocCheck.class);
         final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
 
         try {
             final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
             verify(checkConfig, pathToEmptyFile, expected);
+            fail("Exception is expected");
         }
         catch (CheckstyleException ex) {
             assertTrue("Error message is unexpected",
@@ -203,7 +215,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
             new HashSet<>(), Thread.currentThread().getContextClassLoader());
         treeWalker.setModuleFactory(factory);
         treeWalker.configure(new DefaultConfiguration("default config"));
-        final DefaultConfiguration childConfig = createCheckConfig(JavadocParagraphCheck.class);
+        final DefaultConfiguration childConfig = createModuleConfig(JavadocParagraphCheck.class);
         treeWalker.setupChild(childConfig);
         final File file = new File("input.java");
         final List<String> lines =
@@ -221,23 +233,22 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
         }
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     public void testProcessNonJavaFilesWithoutException() throws Exception {
         final TreeWalker treeWalker = new TreeWalker();
         treeWalker.setTabWidth(1);
         treeWalker.configure(new DefaultConfiguration("default config"));
-        final File file = new File("src/main/resources/checkstyle_packages.xml");
+        final File file = new File(getPath("InputTreeWalkerNotJava.xml"));
         final FileText fileText = new FileText(file, StandardCharsets.ISO_8859_1.name());
         treeWalker.processFiltered(file, fileText);
-        final Collection<Checks> checks =
-                (Collection<Checks>) Whitebox.getInternalState(treeWalker, "ordinaryChecks");
+        final Collection<Checks> checks = Whitebox.getInternalState(treeWalker, "ordinaryChecks");
         assertTrue("No checks -> No parsing", checks.isEmpty());
     }
 
     @Test
     public void testWithCacheWithNoViolation() throws Exception {
-        final Checker checker = createChecker(createCheckConfig(HiddenFieldCheck.class));
+        final DefaultConfiguration checkConfig = createModuleConfig(HiddenFieldCheck.class);
+        final Checker checker = createChecker(checkConfig);
         final PackageObjectFactory factory = new PackageObjectFactory(
             new HashSet<>(), Thread.currentThread().getContextClassLoader());
         checker.setModuleFactory(factory);
@@ -250,17 +261,18 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testProcessWithParserThrowable() throws Exception {
         final TreeWalker treeWalker = new TreeWalker();
-        treeWalker.configure(createCheckConfig(TypeNameCheck.class));
+        treeWalker.configure(createModuleConfig(TypeNameCheck.class));
         final PackageObjectFactory factory = new PackageObjectFactory(
             new HashSet<>(), Thread.currentThread().getContextClassLoader());
         treeWalker.setModuleFactory(factory);
-        treeWalker.setupChild(createCheckConfig(TypeNameCheck.class));
+        treeWalker.setupChild(createModuleConfig(TypeNameCheck.class));
         final File file = temporaryFolder.newFile("file.java");
         final List<String> lines = new ArrayList<>();
         lines.add(" classD a {} ");
         final FileText fileText = new FileText(file, lines);
         try {
             treeWalker.processFiltered(file, fileText);
+            fail("Exception is expected");
         }
         catch (CheckstyleException exception) {
             assertTrue("Error message is unexpected",
@@ -272,17 +284,18 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testProcessWithRecognitionException() throws Exception {
         final TreeWalker treeWalker = new TreeWalker();
-        treeWalker.configure(createCheckConfig(TypeNameCheck.class));
+        treeWalker.configure(createModuleConfig(TypeNameCheck.class));
         final PackageObjectFactory factory = new PackageObjectFactory(
             new HashSet<>(), Thread.currentThread().getContextClassLoader());
         treeWalker.setModuleFactory(factory);
-        treeWalker.setupChild(createCheckConfig(TypeNameCheck.class));
+        treeWalker.setupChild(createModuleConfig(TypeNameCheck.class));
         final File file = temporaryFolder.newFile("file.java");
         final List<String> lines = new ArrayList<>();
         lines.add(" class a%$# {} ");
         final FileText fileText = new FileText(file, lines);
         try {
             treeWalker.processFiltered(file, fileText);
+            fail("Exception is expected");
         }
         catch (CheckstyleException exception) {
             assertTrue("Error message is unexpected",
@@ -294,7 +307,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testRequiredTokenIsNotInDefaultTokens() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(RequiredTokenIsNotInDefaultsCheck.class);
+            createModuleConfig(RequiredTokenIsNotInDefaultsCheck.class);
         final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
 
         try {
@@ -314,20 +327,13 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testRequiredTokenIsEmptyIntArray() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(RequiredTokenIsEmptyIntArray.class);
+            createModuleConfig(RequiredTokenIsEmptyIntArray.class);
         final String pathToEmptyFile = temporaryFolder.newFile("file.java").getPath();
 
-        try {
-            final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
-            verify(checkConfig, pathToEmptyFile, expected);
-        }
-        catch (CheckstyleException ignored) {
-            // unexpected
-            fail("CheckstyleException is NOT expected");
-        }
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+        verify(checkConfig, pathToEmptyFile, expected);
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     public void testBehaviourWithZeroChecks() throws Exception {
         final TreeWalker treeWalker = new TreeWalker();
@@ -339,19 +345,18 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
         final FileText fileText = new FileText(file, new ArrayList<>());
 
         treeWalker.processFiltered(file, fileText);
-        final Collection<Checks> checks =
-                (Collection<Checks>) Whitebox.getInternalState(treeWalker, "ordinaryChecks");
+        final Collection<Checks> checks = Whitebox.getInternalState(treeWalker, "ordinaryChecks");
         assertTrue("No checks -> No parsing", checks.isEmpty());
     }
 
     @Test
     public void testBehaviourWithOnlyOrdinaryChecks() throws Exception {
         final TreeWalker treeWalker = new TreeWalker();
-        treeWalker.configure(createCheckConfig(TypeNameCheck.class));
+        treeWalker.configure(createModuleConfig(TypeNameCheck.class));
         final PackageObjectFactory factory = new PackageObjectFactory(
                 new HashSet<>(), Thread.currentThread().getContextClassLoader());
         treeWalker.setModuleFactory(factory);
-        treeWalker.setupChild(createCheckConfig(TypeNameCheck.class));
+        treeWalker.setupChild(createModuleConfig(TypeNameCheck.class));
         final File file = temporaryFolder.newFile("file.java");
         final List<String> lines = new ArrayList<>();
         lines.add(" class a%$# {} ");
@@ -372,11 +377,11 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testBehaviourWithOnlyCommentChecks() throws Exception {
         final TreeWalker treeWalker = new TreeWalker();
-        treeWalker.configure(createCheckConfig(CommentsIndentationCheck.class));
+        treeWalker.configure(createModuleConfig(CommentsIndentationCheck.class));
         final PackageObjectFactory factory = new PackageObjectFactory(
                 new HashSet<>(), Thread.currentThread().getContextClassLoader());
         treeWalker.setModuleFactory(factory);
-        treeWalker.setupChild(createCheckConfig(CommentsIndentationCheck.class));
+        treeWalker.setupChild(createModuleConfig(CommentsIndentationCheck.class));
         final File file = temporaryFolder.newFile("file.java");
         final List<String> lines = new ArrayList<>();
         lines.add(" class a%$# {} ");
@@ -397,13 +402,13 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testBehaviourWithOrdinaryAndCommentChecks() throws Exception {
         final TreeWalker treeWalker = new TreeWalker();
-        treeWalker.configure(createCheckConfig(TypeNameCheck.class));
-        treeWalker.configure(createCheckConfig(CommentsIndentationCheck.class));
+        treeWalker.configure(createModuleConfig(TypeNameCheck.class));
+        treeWalker.configure(createModuleConfig(CommentsIndentationCheck.class));
         final PackageObjectFactory factory = new PackageObjectFactory(
                 new HashSet<>(), Thread.currentThread().getContextClassLoader());
         treeWalker.setModuleFactory(factory);
-        treeWalker.setupChild(createCheckConfig(TypeNameCheck.class));
-        treeWalker.setupChild(createCheckConfig(CommentsIndentationCheck.class));
+        treeWalker.setupChild(createModuleConfig(TypeNameCheck.class));
+        treeWalker.setupChild(createModuleConfig(CommentsIndentationCheck.class));
         final File file = temporaryFolder.newFile("file.java");
         final List<String> lines = new ArrayList<>();
         lines.add(" class a%$# {} ");
@@ -423,19 +428,15 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
 
     @Test
     public void testBehaviourWithChecksAndFilters() throws Exception {
-        final DefaultConfiguration checkerConfig =
-                new DefaultConfiguration("configuration");
-        final DefaultConfiguration treeWalkerConfig = createCheckConfig(TreeWalker.class);
-        treeWalkerConfig.addChild(createCheckConfig(MemberNameCheck.class));
         final DefaultConfiguration filterConfig =
-                createCheckConfig(SuppressionCommentFilter.class);
+                createModuleConfig(SuppressionCommentFilter.class);
         filterConfig.addAttribute("checkCPP", "false");
+
+        final DefaultConfiguration treeWalkerConfig = createModuleConfig(TreeWalker.class);
+        treeWalkerConfig.addChild(createModuleConfig(MemberNameCheck.class));
         treeWalkerConfig.addChild(filterConfig);
-        checkerConfig.addChild(treeWalkerConfig);
-        final Checker checker = new Checker();
-        checker.setModuleClassLoader(Thread.currentThread().getContextClassLoader());
-        checker.configure(checkerConfig);
-        checker.addListener(getBriefUtLogger());
+
+        final DefaultConfiguration checkerConfig = createRootConfig(treeWalkerConfig);
 
         final File file = new File(getPath("InputTreeWalkerSuppressionCommentFilter.java"));
 
@@ -446,7 +447,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
                     "^[a-z][a-zA-Z0-9]*$"),
         };
 
-        verify(checker,
+        verify(checkerConfig,
                 file.getPath(),
                 expected);
     }
@@ -454,12 +455,12 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testAppendHiddenBlockCommentNodes() throws Exception {
         final DetailAST root =
-            TestUtils.parseFile(new File(getPath("InputTreeWalkerHiddenComments.java")));
+            TestUtil.parseFile(new File(getPath("InputTreeWalkerHiddenComments.java")));
 
-        final Optional<DetailAST> blockComment = TestUtils.findTokenInAstByPredicate(root,
+        final Optional<DetailAST> blockComment = TestUtil.findTokenInAstByPredicate(root,
             ast -> ast.getType() == TokenTypes.BLOCK_COMMENT_BEGIN);
 
-        assertTrue(blockComment.isPresent());
+        assertTrue("Block comment should be present", blockComment.isPresent());
 
         final DetailAST commentContent = blockComment.get().getFirstChild();
         final DetailAST commentEnd = blockComment.get().getLastChild();
@@ -473,11 +474,11 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testAppendHiddenSingleLineCommentNodes() throws Exception {
         final DetailAST root =
-            TestUtils.parseFile(new File(getPath("InputTreeWalkerHiddenComments.java")));
+            TestUtil.parseFile(new File(getPath("InputTreeWalkerHiddenComments.java")));
 
-        final Optional<DetailAST> singleLineComment = TestUtils.findTokenInAstByPredicate(root,
+        final Optional<DetailAST> singleLineComment = TestUtil.findTokenInAstByPredicate(root,
             ast -> ast.getType() == TokenTypes.SINGLE_LINE_COMMENT);
-        assertTrue(singleLineComment.isPresent());
+        assertTrue("Single line comment should be present", singleLineComment.isPresent());
 
         final DetailAST commentContent = singleLineComment.get().getFirstChild();
 
@@ -489,7 +490,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     }
 
     @Test
-    public void testFinishLocalSetupFullyInitialized() throws Exception {
+    public void testFinishLocalSetupFullyInitialized() {
         final TreeWalker treeWalker = new TreeWalker();
         final ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
         treeWalker.setClassLoader(contextClassLoader);
@@ -497,7 +498,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
         treeWalker.setTabWidth(100);
         treeWalker.finishLocalSetup();
 
-        final Context context = (Context) Whitebox.getInternalState(treeWalker, "childContext");
+        final Context context = Whitebox.getInternalState(treeWalker, "childContext");
         assertEquals("Classloader object differs from expected",
                 contextClassLoader, context.get("classLoader"));
         assertEquals("Severity differs from expected",
@@ -509,7 +510,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     @Test
     public void testCheckInitIsCalledInTreeWalker() throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(VerifyInitCheck.class);
+                createModuleConfig(VerifyInitCheck.class);
         final File file = temporaryFolder.newFile("file.pdf");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig, file.getPath(), expected);
@@ -520,7 +521,7 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     public void testCheckDestroyIsCalledInTreeWalker() throws Exception {
         VerifyDestroyCheck.resetDestroyWasCalled();
         final DefaultConfiguration checkConfig =
-                createCheckConfig(VerifyDestroyCheck.class);
+                createModuleConfig(VerifyDestroyCheck.class);
         final File file = temporaryFolder.newFile("file.pdf");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig, file.getPath(), expected);
@@ -531,11 +532,66 @@ public class TreeWalkerTest extends BaseCheckTestSupport {
     public void testCommentCheckDestroyIsCalledInTreeWalker() throws Exception {
         VerifyDestroyCheck.resetDestroyWasCalled();
         final DefaultConfiguration checkConfig =
-                createCheckConfig(VerifyDestroyCommentCheck.class);
+                createModuleConfig(VerifyDestroyCommentCheck.class);
         final File file = temporaryFolder.newFile("file.pdf");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig, file.getPath(), expected);
         assertTrue("Destroy was not called", VerifyDestroyCheck.isDestroyWasCalled());
+    }
+
+    @Test
+    public void testCacheWhenFileExternalResourceContentDoesNotChange() throws Exception {
+        final DefaultConfiguration filterConfig = createModuleConfig(SuppressionXpathFilter.class);
+        filterConfig.addAttribute("file", getPath("InputTreeWalkerSuppressionXpathFilter.xml"));
+        final DefaultConfiguration treeWalkerConfig = createModuleConfig(TreeWalker.class);
+        treeWalkerConfig.addChild(filterConfig);
+
+        final DefaultConfiguration checkerConfig = createRootConfig(treeWalkerConfig);
+        final File cacheFile = temporaryFolder.newFile();
+        checkerConfig.addAttribute("cacheFile", cacheFile.getPath());
+
+        final String filePath = temporaryFolder.newFile("file.java").getPath();
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+
+        verify(checkerConfig, filePath, expected);
+        // One more time to use cache.
+        verify(checkerConfig, filePath, expected);
+
+        assertTrue("External resource is not present in cache",
+                new String(Files.readAllBytes(cacheFile.toPath()),
+                        StandardCharsets.UTF_8).contains(
+                                "InputTreeWalkerSuppressionXpathFilter.xml"));
+    }
+
+    /**
+     * Could not find proper test case to test pitest mutations functionally.
+     * Should be rewritten during grammar update.
+     *
+     * @throws Exception when code tested throws exception
+     */
+    @Test
+    public void testIsPositionGreater() throws Exception {
+        final DetailAST ast1 = createAst(1, 3);
+        final DetailAST ast2 = createAst(1, 2);
+        final DetailAST ast3 = createAst(2, 2);
+
+        final TreeWalker treeWalker = new TreeWalker();
+        final Method isPositionGreater = Whitebox.getMethod(TreeWalker.class,
+                "isPositionGreater", DetailAST.class, DetailAST.class);
+
+        assertTrue("Should return true when lines are equal and column is greater",
+                (boolean) isPositionGreater.invoke(treeWalker, ast1, ast2));
+        assertFalse("Should return false when lines are equal columns are equal",
+                (boolean) isPositionGreater.invoke(treeWalker, ast1, ast1));
+        assertTrue("Should return true when line is greater",
+                (boolean) isPositionGreater.invoke(treeWalker, ast3, ast1));
+    }
+
+    private static DetailAST createAst(int line, int column) {
+        final DetailAST ast = new DetailAST();
+        ast.setLineNo(line);
+        ast.setColumnNo(column);
+        return ast;
     }
 
     private static class BadJavaDocCheck extends AbstractCheck {

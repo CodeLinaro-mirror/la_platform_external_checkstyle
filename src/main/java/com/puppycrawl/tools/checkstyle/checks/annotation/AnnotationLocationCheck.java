@@ -19,6 +19,7 @@
 
 package com.puppycrawl.tools.checkstyle.checks.annotation;
 
+import com.puppycrawl.tools.checkstyle.StatelessCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
@@ -158,6 +159,7 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
  *
  * @author maxvetrenko
  */
+@StatelessCheck
 public class AnnotationLocationCheck extends AbstractCheck {
     /**
      * A key is pointing to the warning message text in "messages.properties"
@@ -408,7 +410,7 @@ public class AnnotationLocationCheck extends AbstractCheck {
      * @param allowedPositions an array of allowed annotation positions.
      * @return true if position of annotation is allowed.
      */
-    public static boolean isAllowedPosition(DetailAST annotation, int... allowedPositions) {
+    private static boolean isAllowedPosition(DetailAST annotation, int... allowedPositions) {
         boolean allowed = false;
         for (int position : allowedPositions) {
             if (isInSpecificCodeBlock(annotation, position)) {

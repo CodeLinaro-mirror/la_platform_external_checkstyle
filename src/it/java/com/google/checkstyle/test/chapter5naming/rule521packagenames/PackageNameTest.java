@@ -22,34 +22,29 @@ package com.google.checkstyle.test.chapter5naming.rule521packagenames;
 import java.io.File;
 import java.io.IOException;
 
-import org.junit.BeforeClass;
 import org.junit.Test;
 
-import com.google.checkstyle.test.base.BaseCheckTestSupport;
-import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
+import com.google.checkstyle.test.base.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.api.Configuration;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
-public class PackageNameTest extends BaseCheckTestSupport {
+public class PackageNameTest extends AbstractModuleTestSupport {
 
     private static final String MSG_KEY = "name.invalidPattern";
-    private static Configuration checkConfig;
-    private static String format;
 
-    private String getPath(String packageName, String fileName) throws IOException {
-        return getPath("chapter5naming" + File.separator + "rule521" + packageName
-                + File.separator + fileName);
+    @Override
+    protected String getPackageLocation() {
+        return "com/google/checkstyle/test/chapter5naming";
     }
 
-    @BeforeClass
-    public static void setConfigurationBuilder() throws CheckstyleException {
-        checkConfig = getCheckConfig("PackageName");
-        format = checkConfig.getAttribute("format");
+    private String getPath(String packageName, String fileName) throws IOException {
+        return getPath("rule521" + packageName + File.separator + fileName);
     }
 
     @Test
     public void testGoodPackageName() throws Exception {
 
+        final Configuration checkConfig = getModuleConfig("PackageName");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
 
         final String filePath = getPath("packagenames", "InputPackageNameGood.java");
@@ -63,6 +58,8 @@ public class PackageNameTest extends BaseCheckTestSupport {
 
         final String packagePath =
                 "com.google.checkstyle.test.chapter5naming.rule521packageNamesCamelCase";
+        final Configuration checkConfig = getModuleConfig("PackageName");
+        final String format = checkConfig.getAttribute("format");
         final String msg = getCheckMessage(checkConfig.getMessages(), MSG_KEY, packagePath, format);
 
         final String[] expected = {
@@ -79,6 +76,8 @@ public class PackageNameTest extends BaseCheckTestSupport {
     public void testBadPackageName2() throws Exception {
 
         final String packagePath = "com.google.checkstyle.test.chapter5naming.rule521_packagenames";
+        final Configuration checkConfig = getModuleConfig("PackageName");
+        final String format = checkConfig.getAttribute("format");
         final String msg = getCheckMessage(checkConfig.getMessages(), MSG_KEY, packagePath, format);
 
         final String[] expected = {
@@ -95,6 +94,8 @@ public class PackageNameTest extends BaseCheckTestSupport {
     public void testBadPackageName3() throws Exception {
 
         final String packagePath = "com.google.checkstyle.test.chapter5naming.rule521$packagenames";
+        final Configuration checkConfig = getModuleConfig("PackageName");
+        final String format = checkConfig.getAttribute("format");
         final String msg = getCheckMessage(checkConfig.getMessages(), MSG_KEY, packagePath, format);
 
         final String[] expected = {

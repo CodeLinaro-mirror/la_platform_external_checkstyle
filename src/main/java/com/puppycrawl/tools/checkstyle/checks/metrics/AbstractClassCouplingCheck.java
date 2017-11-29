@@ -33,6 +33,7 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.FullIdent;
@@ -46,6 +47,7 @@ import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
  * @author <a href="mailto:simon@redhillconsulting.com.au">Simon Harris</a>
  * @author o_sukhodolsky
  */
+@FileStatefulCheck
 public abstract class AbstractClassCouplingCheck extends AbstractCheck {
     /** A package separator - "." */
     private static final String DOT = ".";
@@ -111,14 +113,6 @@ public abstract class AbstractClassCouplingCheck extends AbstractCheck {
     }
 
     /**
-     * Returns allowed complexity.
-     * @return allowed complexity.
-     */
-    public final int getMax() {
-        return max;
-    }
-
-    /**
      * Sets maximum allowed complexity.
      * @param max allowed complexity.
      */
@@ -140,7 +134,6 @@ public abstract class AbstractClassCouplingCheck extends AbstractCheck {
      * @param from array representing regular expressions of classes to ignore.
      */
     public void setExcludeClassesRegexps(String... from) {
-        excludeClassesRegexps.clear();
         excludeClassesRegexps.addAll(Arrays.stream(from.clone())
                 .map(CommonUtils::createPattern)
                 .collect(Collectors.toSet()));
@@ -238,6 +231,7 @@ public abstract class AbstractClassCouplingCheck extends AbstractCheck {
 
     /**
      * Encapsulates information about classes coupling inside single file.
+     * @noinspection ThisEscapedInObjectConstruction
      */
     private class FileContext {
         /** A map of (imported class name -> class name with package) pairs. */
@@ -427,7 +421,7 @@ public abstract class AbstractClassCouplingCheck extends AbstractCheck {
 
             if (referencedClassNames.size() > max) {
                 log(lineNo, columnNo, getLogMessageId(),
-                        referencedClassNames.size(), getMax(),
+                        referencedClassNames.size(), max,
                         referencedClassNames.toString());
             }
         }

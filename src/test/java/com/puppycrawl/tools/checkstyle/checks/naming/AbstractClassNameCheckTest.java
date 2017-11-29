@@ -38,7 +38,7 @@ public class AbstractClassNameCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testIllegalAbstractClassName() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(AbstractClassNameCheck.class);
+            createModuleConfig(AbstractClassNameCheck.class);
         checkConfig.addAttribute("ignoreName", "false");
         checkConfig.addAttribute("ignoreModifier", "true");
 
@@ -59,19 +59,18 @@ public class AbstractClassNameCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testCustomFormat() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(AbstractClassNameCheck.class);
+            createModuleConfig(AbstractClassNameCheck.class);
         checkConfig.addAttribute("ignoreName", "false");
         checkConfig.addAttribute("ignoreModifier", "true");
-        final String pattern = "^NonAbstract.+$";
-        checkConfig.addAttribute("format", pattern);
+        checkConfig.addAttribute("format", "^NonAbstract.+$");
 
         final String[] expected = {
             "3:1: " + getCheckMessage(MSG_ILLEGAL_ABSTRACT_CLASS_NAME, "InputAbstractClassName",
-                pattern),
+                "^NonAbstract.+$"),
             "9:1: " + getCheckMessage(MSG_ILLEGAL_ABSTRACT_CLASS_NAME, "AbstractClassOther",
-                pattern),
+                "^NonAbstract.+$"),
             "21:1: " + getCheckMessage(MSG_ILLEGAL_ABSTRACT_CLASS_NAME, "AbstractClassName2",
-                pattern),
+                "^NonAbstract.+$"),
         };
 
         verify(checkConfig, getPath("InputAbstractClassName.java"), expected);
@@ -79,7 +78,7 @@ public class AbstractClassNameCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testIllegalClassType() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(AbstractClassNameCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(AbstractClassNameCheck.class);
         checkConfig.addAttribute("ignoreName", "true");
         checkConfig.addAttribute("ignoreModifier", "false");
 
@@ -93,7 +92,7 @@ public class AbstractClassNameCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testAllVariants() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(AbstractClassNameCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(AbstractClassNameCheck.class);
         checkConfig.addAttribute("ignoreName", "false");
         checkConfig.addAttribute("ignoreModifier", "false");
 
@@ -115,7 +114,7 @@ public class AbstractClassNameCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testFalsePositive() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(AbstractClassNameCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(AbstractClassNameCheck.class);
 
         final String[] expected = {
             "9:5: " + getCheckMessage(MSG_NO_ABSTRACT_CLASS_MODIFIER, "AbstractClass"),
@@ -131,7 +130,7 @@ public class AbstractClassNameCheckTest extends AbstractModuleTestSupport {
         final int[] expected = {
             TokenTypes.CLASS_DEF,
         };
-        Assert.assertArrayEquals(expected, actual);
+        Assert.assertArrayEquals("Invalid accaptable tokens", expected, actual);
     }
 
     @Test
@@ -141,6 +140,6 @@ public class AbstractClassNameCheckTest extends AbstractModuleTestSupport {
         final int[] expected = {
             TokenTypes.CLASS_DEF,
         };
-        Assert.assertArrayEquals(expected, actual);
+        Assert.assertArrayEquals("Invalid required tokens", expected, actual);
     }
 }

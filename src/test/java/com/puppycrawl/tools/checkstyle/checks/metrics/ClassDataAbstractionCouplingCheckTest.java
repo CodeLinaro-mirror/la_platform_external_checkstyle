@@ -43,7 +43,7 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void test() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+            createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedClasses", "InnerClass");
@@ -60,12 +60,13 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void testExludedPackageDirectPackages() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+            createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
-            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.c,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.b");
+            "com.puppycrawl.tools.checkstyle.checks.metrics.classdataabstractioncoupling.inputs.c,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classdataabstractioncoupling."
+                + "inputs.b");
 
         final String[] expected = {
             "8:1: " + getCheckMessage(MSG_KEY, 2, 0, "[AAClass, ABClass]"),
@@ -79,7 +80,7 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void testExludedPackageCommonPackages() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+            createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
@@ -98,7 +99,7 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void testExludedPackageWithEndingDot() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+            createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
@@ -124,14 +125,18 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void testExludedPackageCommonPackagesAllIgnored() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+            createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedPackages",
-            "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.aa,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.a.ab,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.b,"
-                + "com.puppycrawl.tools.checkstyle.checks.metrics.inputs.c");
+            "com.puppycrawl.tools.checkstyle.checks.metrics.classdataabstractioncoupling.inputs."
+                    + "a.aa,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classdataabstractioncoupling."
+                    + "inputs.a.ab,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classdataabstractioncoupling."
+                    + "inputs.b,"
+                + "com.puppycrawl.tools.checkstyle.checks.metrics.classdataabstractioncoupling."
+                    + "inputs.c");
 
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig,
@@ -141,7 +146,7 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void testDefaultConfiguration() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+            createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         createChecker(checkConfig);
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
@@ -167,7 +172,7 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void testRegularExpression() throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+                createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedClasses", "InnerClass");
@@ -184,7 +189,7 @@ public class ClassDataAbstractionCouplingCheckTest extends AbstractModuleTestSup
     @Test
     public void testEmptyRegularExpression() throws Exception {
         final DefaultConfiguration checkConfig =
-                createCheckConfig(ClassDataAbstractionCouplingCheck.class);
+                createModuleConfig(ClassDataAbstractionCouplingCheck.class);
 
         checkConfig.addAttribute("max", "0");
         checkConfig.addAttribute("excludedClasses", "InnerClass");

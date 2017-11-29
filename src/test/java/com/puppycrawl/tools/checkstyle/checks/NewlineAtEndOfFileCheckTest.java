@@ -25,7 +25,13 @@ import static java.util.Locale.ENGLISH;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.anyBoolean;
+import static org.mockito.Mockito.times;
+import static org.powermock.api.mockito.PowerMockito.doNothing;
 import static org.powermock.api.mockito.PowerMockito.mock;
+import static org.powermock.api.mockito.PowerMockito.mockStatic;
+import static org.powermock.api.mockito.PowerMockito.verifyStatic;
 import static org.powermock.api.mockito.PowerMockito.when;
 
 import java.io.File;
@@ -39,111 +45,133 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.powermock.core.classloader.annotations.PrepareForTest;
+import org.powermock.modules.junit4.PowerMockRunner;
 
+import com.google.common.io.Closeables;
 import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
-import com.puppycrawl.tools.checkstyle.api.Configuration;
 import com.puppycrawl.tools.checkstyle.api.FileText;
 import com.puppycrawl.tools.checkstyle.api.LocalizedMessage;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
+@RunWith(PowerMockRunner.class)
+@PrepareForTest(Closeables.class)
 public class NewlineAtEndOfFileCheckTest
     extends AbstractModuleTestSupport {
     @Override
-    protected DefaultConfiguration createCheckerConfig(
-        Configuration config) {
-        final DefaultConfiguration dc = new DefaultConfiguration("root");
-        dc.addChild(config);
-        return dc;
-    }
-
-    @Override
     protected String getPackageLocation() {
-        return "com/puppycrawl/tools/checkstyle/checks/misc/newlineatendoffile";
+        return "com/puppycrawl/tools/checkstyle/checks/newlineatendoffile";
     }
 
     @Test
     public void testNewlineLfAtEndOfFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", LineSeparatorOption.LF.toString());
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(
             createChecker(checkConfig),
-            getPath("InputNewlineLfAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileLf.java"),
             expected);
+    }
+
+    /**
+     * Pitest requires all closes of streams and readers to be verified. Using PowerMock
+     * is almost only posibility to check it without rewriting production code.
+     *
+     * @throws Exception when code tested throws some exception
+     */
+    @Test
+    public void testCloseRandomAccessFile() throws Exception {
+        mockStatic(Closeables.class);
+        doNothing().when(Closeables.class);
+        Closeables.close(any(RandomAccessFile.class), anyBoolean());
+
+        final DefaultConfiguration checkConfig =
+                createModuleConfig(NewlineAtEndOfFileCheck.class);
+        checkConfig.addAttribute("lineSeparator", LineSeparatorOption.LF.toString());
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+        verify(
+                createChecker(checkConfig),
+                getPath("InputNewlineAtEndOfFileLf.java"),
+                expected);
+
+        verifyStatic(times(1));
+        Closeables.close(any(RandomAccessFile.class), anyBoolean());
     }
 
     @Test
     public void testNewlineCrlfAtEndOfFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", LineSeparatorOption.CRLF.toString());
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(
             createChecker(checkConfig),
-            getPath("InputNewlineCrlfAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileCrlf.java"),
             expected);
     }
 
     @Test
     public void testNewlineCrAtEndOfFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", LineSeparatorOption.CR.toString());
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(
             createChecker(checkConfig),
-            getPath("InputNewlineCrAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileCr.java"),
             expected);
     }
 
     @Test
     public void testAnyNewlineAtEndOfFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", LineSeparatorOption.LF_CR_CRLF.toString());
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(
             createChecker(checkConfig),
-            getPath("InputNewlineCrlfAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileCrlf.java"),
             expected);
         verify(
             createChecker(checkConfig),
-            getPath("InputNewlineLfAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileLf.java"),
             expected);
         verify(
             createChecker(checkConfig),
-            getPath("InputNewlineCrAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileCr.java"),
             expected);
     }
 
     @Test
     public void testNoNewlineLfAtEndOfFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", LineSeparatorOption.LF.toString());
         final String[] expected = {
             "0: " + getCheckMessage(MSG_KEY_NO_NEWLINE_EOF),
         };
         verify(
             createChecker(checkConfig),
-            getPath("InputNoNewlineAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileNoNewline.java"),
             expected);
     }
 
     @Test
     public void testNoNewlineAtEndOfFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", LineSeparatorOption.LF_CR_CRLF.toString());
         final String[] expected = {
             "0: " + getCheckMessage(MSG_KEY_NO_NEWLINE_EOF),
         };
         verify(
             createChecker(checkConfig),
-            getPath("InputNoNewlineAtEndOfFile.java"),
+            getPath("InputNewlineAtEndOfFileNoNewline.java"),
             expected);
     }
 
@@ -151,7 +179,7 @@ public class NewlineAtEndOfFileCheckTest
     public void testSetLineSeparatorFailure()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", "ct");
         try {
             createChecker(checkConfig);
@@ -169,20 +197,32 @@ public class NewlineAtEndOfFileCheckTest
     @Test
     public void testEmptyFileFile() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(NewlineAtEndOfFileCheck.class);
+            createModuleConfig(NewlineAtEndOfFileCheck.class);
         checkConfig.addAttribute("lineSeparator", LineSeparatorOption.LF.toString());
         final String[] expected = {
             "0: " + getCheckMessage(MSG_KEY_NO_NEWLINE_EOF),
         };
         verify(
             createChecker(checkConfig),
-            getPath("InputEmptyFile.txt"),
+            getPath("InputNewlineAtEndOfFileEmptyFile.txt"),
             expected);
     }
 
     @Test
+    public void testFileWithEmptyLineOnly() throws Exception {
+        final DefaultConfiguration checkConfig =
+                createModuleConfig(NewlineAtEndOfFileCheck.class);
+        checkConfig.addAttribute("lineSeparator", LineSeparatorOption.LF.toString());
+        final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
+        verify(
+                createChecker(checkConfig),
+                getPath("InputNewlineAtEndOfFileNewlineAtEnd.txt"),
+                expected);
+    }
+
+    @Test
     public void testWrongFile() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(NewlineAtEndOfFileCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(NewlineAtEndOfFileCheck.class);
         final NewlineAtEndOfFileCheck check = new NewlineAtEndOfFileCheck();
         check.configure(checkConfig);
         final List<String> lines = new ArrayList<>(1);
@@ -200,7 +240,7 @@ public class NewlineAtEndOfFileCheckTest
     @Test
     public void testWrongSeparatorLength() throws Exception {
         final NewlineAtEndOfFileCheck check = new NewlineAtEndOfFileCheck();
-        final DefaultConfiguration checkConfig = createCheckConfig(NewlineAtEndOfFileCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(NewlineAtEndOfFileCheck.class);
         check.configure(checkConfig);
 
         final Method method = NewlineAtEndOfFileCheck.class
@@ -210,6 +250,7 @@ public class NewlineAtEndOfFileCheckTest
         when(file.length()).thenReturn(2_000_000L);
         try {
             method.invoke(new NewlineAtEndOfFileCheck(), file);
+            fail("Exception is expected");
         }
         catch (InvocationTargetException ex) {
             assertTrue("Error type is unexpected",

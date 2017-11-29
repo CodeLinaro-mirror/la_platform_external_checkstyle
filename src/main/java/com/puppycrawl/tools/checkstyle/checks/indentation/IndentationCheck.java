@@ -24,6 +24,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 
@@ -80,7 +81,9 @@ import com.puppycrawl.tools.checkstyle.api.DetailAST;
  * @author o_sukhodolsky
  * @author Maikel Steneker
  * @author maxvetrenko
+ * @noinspection ThisEscapedInObjectConstruction
  */
+@FileStatefulCheck
 public class IndentationCheck extends AbstractCheck {
     /**
      * A key is pointing to the warning message text in "messages.properties"
@@ -297,17 +300,17 @@ public class IndentationCheck extends AbstractCheck {
 
     @Override
     public int[] getDefaultTokens() {
-        return getAcceptableTokens();
+        return getRequiredTokens();
     }
 
     @Override
     public int[] getAcceptableTokens() {
-        return handlerFactory.getHandledTypes();
+        return getRequiredTokens();
     }
 
     @Override
     public int[] getRequiredTokens() {
-        return getAcceptableTokens();
+        return handlerFactory.getHandledTypes();
     }
 
     @Override

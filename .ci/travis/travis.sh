@@ -24,7 +24,10 @@ assembly-run-all-jar)
   ;;
 
 sonarqube)
-  if [[ $TRAVIS_PULL_REQUEST =~ ^([0-9]*)$ ]]; then exit 0; fi
+  # token could be generated at https://sonarcloud.io/account/security/
+  # executon on local: SONAR_TOKEN=xxxxxxxxxx ./.ci/travis/travis.sh sonarqube
+  if [[ $TRAVIS_PULL_REQUEST && $TRAVIS_PULL_REQUEST =~ ^([0-9]*)$ ]]; then exit 0; fi
+  export MAVEN_OPTS='-Xmx2000m'
   mvn clean package cobertura:cobertura sonar:sonar \
        -Dsonar.host.url=https://sonarqube.com \
        -Dsonar.login=$SONAR_TOKEN \
@@ -57,8 +60,9 @@ all-sevntu-checks)
     | grep -vE "Checker|TreeWalker|Filter|Holder" | grep -v "^$" \
     | sed "s/com\.github\.sevntu\.checkstyle\.checks\..*\.//" \
     | sort | uniq | sed "s/Check$//" > file.txt
-  wget -q http://sevntu-checkstyle.github.io/sevntu.checkstyle/apidocs/allclasses-frame.html -O - | html2text \
-    | grep -E "Check$" | cut -d " " -f6 \
+  wget -q http://sevntu-checkstyle.github.io/sevntu.checkstyle/apidocs/allclasses-frame.html -O - \
+    | grep "<li>" | cut -d '>' -f 3 | sed "s/<\/a//" \
+    | grep -E "Check$" \
     | sort | uniq | sed "s/Check$//" > web.txt
   diff -u web.txt file.txt
   ;;
@@ -69,6 +73,7 @@ no-error-test-sbe)
   mvn clean install -Pno-validations
   git clone https://github.com/real-logic/simple-binary-encoding.git
   cd simple-binary-encoding
+  git checkout 963814f8ca1456de9daaf67e78663e7d877871a9
   sed -i'' "s/'com.puppycrawl.tools:checkstyle:.*'/'com.puppycrawl.tools:checkstyle:$CS_POM_VERSION'/" build.gradle
   ./gradlew build
   ;;
@@ -82,6 +87,7 @@ no-exception-test-checkstyle-sevntu-checkstyle)
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 
@@ -89,10 +95,11 @@ no-exception-test-guava)
   git clone https://github.com/checkstyle/contribution
   cd contribution/checkstyle-tester
   sed -i.'' 's/^guava/#guava/' projects-to-test-on.properties
-  sed -i.'' 's/#guava/guava/' projects-to-test-on.properties
+  sed -i.'' 's/#guava|/guava|/' projects-to-test-on.properties
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 
@@ -100,11 +107,12 @@ no-exception-test-guava-with-google-checks)
   git clone https://github.com/checkstyle/contribution
   cd contribution/checkstyle-tester
   sed -i.'' 's/^guava/#guava/' projects-to-test-on.properties
-  sed -i.'' 's/#guava/guava/' projects-to-test-on.properties
+  sed -i.'' 's/#guava|/guava|/' projects-to-test-on.properties
   cd ../../
   mvn clean install -Pno-validations
   sed -i.'' 's/warning/ignore/' src/main/resources/google_checks.xml
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config ../../src/main/resources/google_checks.xml
   ;;
 
@@ -116,6 +124,7 @@ no-exception-test-hibernate)
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 
@@ -127,6 +136,7 @@ no-exception-test-findbugs)
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 
@@ -138,6 +148,7 @@ no-exception-test-spring-framework)
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 
@@ -149,6 +160,7 @@ no-exception-test-hbase)
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 
@@ -162,6 +174,7 @@ no-exception-test-Pmd-elasticsearch-lombok-ast)
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 
@@ -178,6 +191,7 @@ no-exception-test-alot-of-project1)
   cd ../../
   mvn clean install -Pno-validations
   cd contribution/checkstyle-tester
+  export MAVEN_OPTS="-Xmx2048m"
   groovy ./launch.groovy --listOfProjects projects-to-test-on.properties --config checks-nonjavadoc-error.xml
   ;;
 

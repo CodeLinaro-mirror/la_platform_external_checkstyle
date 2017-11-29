@@ -49,7 +49,7 @@ import com.puppycrawl.tools.checkstyle.utils.TokenUtils;
  * <p><b>illegalClassNames</b> - Classes that should not be used as types in variable
    declarations, return values or parameters.
  * It is possible to set illegal class names via short or
- * <a href="http://docs.oracle.com/javase/specs/jls/se8/html/jls-6.html#jls-6.7">
+ * <a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-6.html#jls-6.7">
  *  canonical</a> name.
  *  Specifying illegal type invokes analyzing imports and Check puts violations at
  *   corresponding declarations
@@ -124,6 +124,8 @@ public final class IllegalTypeCheck extends AbstractCheck {
 
     /** Illegal classes. */
     private final Set<String> illegalClassNames = new HashSet<>();
+    /** Illegal short classes. */
+    private final Set<String> illegalShortClassNames = new HashSet<>();
     /** Legal abstract classes. */
     private final Set<String> legalAbstractClassNames = new HashSet<>();
     /** Methods which should be ignored. */
@@ -175,6 +177,17 @@ public final class IllegalTypeCheck extends AbstractCheck {
             TokenTypes.METHOD_DEF,
             TokenTypes.IMPORT,
         };
+    }
+
+    @Override
+    public void beginTree(DetailAST rootAST) {
+        illegalShortClassNames.clear();
+
+        for (String s : illegalClassNames) {
+            if (s.indexOf('.') == -1) {
+                illegalShortClassNames.add(s);
+            }
+        }
     }
 
     @Override
@@ -333,7 +346,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
     private boolean isMatchingClassName(String className) {
         final String shortName = className.substring(className.lastIndexOf('.') + 1);
         return illegalClassNames.contains(className)
-                || illegalClassNames.contains(shortName)
+                || illegalShortClassNames.contains(shortName)
                 || validateAbstractClassNames
                     && !legalAbstractClassNames.contains(className)
                     && format.matcher(className).find();
@@ -342,26 +355,26 @@ public final class IllegalTypeCheck extends AbstractCheck {
     /**
      * Extends illegal class names set via imported short type name.
      * @param canonicalName
-     *  <a href="http://docs.oracle.com/javase/specs/jls/se8/html/jls-6.html#jls-6.7">
+     *  <a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-6.html#jls-6.7">
      *  Canonical</a> name of imported type.
      */
     private void extendIllegalClassNamesWithShortName(String canonicalName) {
         if (illegalClassNames.contains(canonicalName)) {
             final String shortName = canonicalName
                 .substring(canonicalName.lastIndexOf('.') + 1);
-            illegalClassNames.add(shortName);
+            illegalShortClassNames.add(shortName);
         }
     }
 
     /**
      * Gets imported type's
-     * <a href="http://docs.oracle.com/javase/specs/jls/se8/html/jls-6.html#jls-6.7">
+     * <a href="https://docs.oracle.com/javase/specs/jls/se8/html/jls-6.html#jls-6.7">
      *  canonical name</a>.
      * @param importAst {@link TokenTypes#IMPORT Import}
      * @return Imported canonical type's name.
      */
     private static String getImportedTypeCanonicalName(DetailAST importAst) {
-        final StringBuilder canonicalNameBuilder = new StringBuilder();
+        final StringBuilder canonicalNameBuilder = new StringBuilder(256);
         DetailAST toVisit = importAst;
         while (toVisit != null) {
             toVisit = getNextSubTreeNode(toVisit, importAst);
@@ -414,6 +427,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
     /**
      * Set the list of illegal variable types.
      * @param classNames array of illegal variable types
+     * @noinspection WeakerAccess
      */
     public void setIllegalClassNames(String... classNames) {
         illegalClassNames.clear();
@@ -423,6 +437,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
     /**
      * Set the list of ignore method names.
      * @param methodNames array of ignored method names
+     * @noinspection WeakerAccess
      */
     public void setIgnoredMethodNames(String... methodNames) {
         ignoredMethodNames.clear();
@@ -432,6 +447,7 @@ public final class IllegalTypeCheck extends AbstractCheck {
     /**
      * Set the list of legal abstract class names.
      * @param classNames array of legal abstract class names
+     * @noinspection WeakerAccess
      */
     public void setLegalAbstractClassNames(String... classNames) {
         legalAbstractClassNames.clear();

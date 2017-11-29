@@ -33,7 +33,7 @@ public class UpperEllCheckTest
     extends AbstractModuleTestSupport {
     @Override
     protected String getPackageLocation() {
-        return "com/puppycrawl/tools/checkstyle/checks/misc/upperell";
+        return "com/puppycrawl/tools/checkstyle/checks/upperell";
     }
 
     @Test
@@ -48,7 +48,7 @@ public class UpperEllCheckTest
     public void testWithChecker()
             throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(UpperEllCheck.class);
+            createModuleConfig(UpperEllCheck.class);
         final String[] expected = {
             "94:43: " + getCheckMessage(MSG_KEY),
         };

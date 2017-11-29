@@ -20,6 +20,12 @@
 package com.puppycrawl.tools.checkstyle.checks.coding;
 
 import static com.puppycrawl.tools.checkstyle.checks.coding.ReturnCountCheck.MSG_KEY;
+import static org.junit.Assert.assertTrue;
+
+import java.io.File;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -28,6 +34,7 @@ import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+import com.puppycrawl.tools.checkstyle.internal.utils.TestUtil;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtils;
 
 public class ReturnCountCheckTest extends AbstractModuleTestSupport {
@@ -39,7 +46,7 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testDefault() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ReturnCountCheck.class);
+            createModuleConfig(ReturnCountCheck.class);
         final String[] expected = {
             "18:5: " + getCheckMessage(MSG_KEY, 7, 1),
             "30:5: " + getCheckMessage(MSG_KEY, 2, 1),
@@ -52,7 +59,7 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testFormat() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(ReturnCountCheck.class);
+            createModuleConfig(ReturnCountCheck.class);
         checkConfig.addAttribute("format", "^$");
         final String[] expected = {
             "5:5: " + getCheckMessage(MSG_KEY, 7, 2),
@@ -66,7 +73,7 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testMethodsAndLambdas() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(ReturnCountCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(ReturnCountCheck.class);
         checkConfig.addAttribute("max", "1");
         final String[] expected = {
             "15:55: " + getCheckMessage(MSG_KEY, 2, 1),
@@ -80,7 +87,7 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testLambdasOnly() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(ReturnCountCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(ReturnCountCheck.class);
         checkConfig.addAttribute("tokens", "LAMBDA");
         final String[] expected = {
             "34:42: " + getCheckMessage(MSG_KEY, 3, 2),
@@ -90,7 +97,7 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testMethodsOnly() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(ReturnCountCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(ReturnCountCheck.class);
         checkConfig.addAttribute("tokens", "METHOD_DEF");
         final String[] expected = {
             "26:5: " + getCheckMessage(MSG_KEY, 3, 2),
@@ -103,7 +110,7 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testWithReturnOnlyAsTokens() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(ReturnCountCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(ReturnCountCheck.class);
         checkConfig.addAttribute("tokens", "LITERAL_RETURN");
         final String[] expected = CommonUtils.EMPTY_STRING_ARRAY;
         verify(checkConfig, getPath("InputReturnCountLambda.java"), expected);
@@ -135,7 +142,7 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
 
     @Test
     public void testMaxForVoid() throws Exception {
-        final DefaultConfiguration checkConfig = createCheckConfig(ReturnCountCheck.class);
+        final DefaultConfiguration checkConfig = createModuleConfig(ReturnCountCheck.class);
         checkConfig.addAttribute("max", "2");
         checkConfig.addAttribute("maxForVoid", "0");
         final String[] expected = {
@@ -145,5 +152,27 @@ public class ReturnCountCheckTest extends AbstractModuleTestSupport {
             "30:5: " + getCheckMessage(MSG_KEY, 3, 2),
         };
         verify(checkConfig, getPath("InputReturnCountVoid.java"), expected);
+    }
+
+    /**
+     * We cannot reproduce situation when visitToken is called and leaveToken is not.
+     * So, we have to use reflection to be sure that even in such situation
+     * state of the field will be cleared.
+     *
+     * @throws Exception when code tested throws exception
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testClearState() throws Exception {
+        final ReturnCountCheck check = new ReturnCountCheck();
+        final Optional<DetailAST> methodDef = TestUtil.findTokenInAstByPredicate(
+            TestUtil.parseFile(new File(getPath("InputReturnCountVoid.java"))),
+            ast -> ast.getType() == TokenTypes.METHOD_DEF);
+
+        assertTrue("Ast should contain METHOD_DEF", methodDef.isPresent());
+        assertTrue("State is not cleared on beginTree",
+            TestUtil.isStatefulFieldClearedDuringBeginTree(check, methodDef.get(),
+                "contextStack",
+                contextStack -> ((Collection<Set<String>>) contextStack).isEmpty()));
     }
 }

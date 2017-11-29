@@ -33,7 +33,7 @@ public class TodoCommentCheckTest
     extends AbstractModuleTestSupport {
     @Override
     protected String getPackageLocation() {
-        return "com/puppycrawl/tools/checkstyle/checks/misc/todocomment";
+        return "com/puppycrawl/tools/checkstyle/checks/todocomment";
     }
 
     @Test
@@ -47,7 +47,7 @@ public class TodoCommentCheckTest
     @Test
     public void testIt() throws Exception {
         final DefaultConfiguration checkConfig =
-            createCheckConfig(TodoCommentCheck.class);
+            createModuleConfig(TodoCommentCheck.class);
         checkConfig.addAttribute("format", "FIXME:");
         final String[] expected = {
             "161: " + getCheckMessage(MSG_KEY, "FIXME:"),
